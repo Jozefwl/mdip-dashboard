@@ -20,17 +20,54 @@ SOUBORY_DAT = [
 ]
 
 # Původní hlavička CSV (po odstranění mezer) -> krátký název sloupce v kódu.
-# Doplníme po průzkumu dat, viz pruzkum_dat.py.
-SLOUPCE = {}
+# Překlep "SETKA/A" je přímo v datech, proto ho tu necháváme.
+SLOUPCE = {
+    "ID RESPONDENTA": "id_respondenta",
+    "ROK ŠETŘENÍ": "rok",
+    "ROK NAROZENÍ": "rok_narozeni",
+    "VĚK V ROCE ŠETŘENÍ": "vek",
+    "VĚKOVÁ SKUPINA": "vekova_skupina",
+    "POHLAVÍ": "pohlavi",
+    "KRAJ": "kraj",
+    "VNÍMÁNÍ ČESKÉHO TRHU PRÁCE": "vnimani_trhu",
+    "DOSTUPNOST PRACOVNÍCH PŘÍLEŽITOSTÍ": "dostupnost_prilezitosti",
+    "DÉLKA HLEDÁNÍ POSLEDNÍHO ZAMĚSTNÁNÍ": "delka_hledani",
+    "POČET ODMÍTNUTÍ": "pocet_odmitnuti",
+    "VĚK OVLIVŇUJE PŘIJETÍ": "vek_ovlivnuje_prijeti",
+    "SETKA/A SE SE STEREOTYPEM": "stereotyp",
+    "POŽADAVEK PRAXE U JUNIORSKÉHO POZICE": "pozadavek_praxe",
+    "MZDA": "mzda",
+    "BONUSY A BENEFITY": "bonusy",
+    "DOVOLENÁ NAVÍC": "dovolena",
+    "FLEXIBILNÍ PRACOVNÍ DOBA": "flexibilni_doba",
+    "WORK-LIFE BALANCE": "work_life_balance",
+    "HOME OFFICE": "home_office",
+    "KARIÉRNÍ RŮST": "karierni_rust",
+    "JISTOTA ZAMĚSTNÁNÍ": "jistota",
+}
 
 # Logické pořadí odpovědí u pořadových proměnných (PORADI_VNIMANI,
 # PORADI_DOSTUPNOSTI, PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI...).
 # Doplníme po průzkumu dat.
 
 
+def cesta_k_souboru(nazev):
+    """Místní kopie ve složce data/ má přednost, jinak čteme z CDN."""
+    mistni = SLOZKA_DAT / nazev
+    if mistni.exists():
+        return mistni
+    return URL_DAT + nazev
+
+
 def nacti_surova_data():
     """Načte oba soubory tak, jak jsou, a spojí je pod sebe. Nic nečistí."""
-    raise NotImplementedError
+    casti = []
+    for nazev in SOUBORY_DAT:
+        cast = pd.read_csv(cesta_k_souboru(nazev), encoding="utf-8")
+        # Některé názvy sloupců mají na konci mezeru, například "ROK ŠETŘENÍ ".
+        cast.columns = cast.columns.str.strip()
+        casti.append(cast)
+    return pd.concat(casti, ignore_index=True)
 
 
 def vycisti_data(surova):
