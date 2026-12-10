@@ -46,9 +46,30 @@ SLOUPCE = {
     "JISTOTA ZAMĚSTNÁNÍ": "jistota",
 }
 
-# Logické pořadí odpovědí u pořadových proměnných (PORADI_VNIMANI,
-# PORADI_DOSTUPNOSTI, PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI...).
-# Doplníme po průzkumu dat.
+ROKY = [2025, 2026]
+
+# Logické pořadí odpovědí. Grafy je ukazují v tomto pořadí, ne podle abecedy.
+PORADI_VNIMANI = ["Velmi negativně", "Spíše negativně", "Neutrálně",
+                  "Spíše pozitivně", "Velmi pozitivně"]
+PORADI_DOSTUPNOSTI = ["Ne", "Spíše ne", "Spíše ano", "Ano"]
+PORADI_DELKY_HLEDANI = ["Méně než 1 měsíc", "1–3 měsíce", "3–6 měsíců",
+                        "Více než 6 měsíců", "Dosud nehledal/a"]
+PORADI_ODMITNUTI = ["0×", "1–3×", "4–6×", "Více než 6×", "Dosud se neucházel/a"]
+PORADI_VLIVU_VEKU = ["Ano", "Nevím", "Ne"]
+PORADI_PRAXE = ["Ano", "Ne", "Netýká se mě"]
+PORADI_STEREOTYPU = ["Ano", "Ne"]
+
+# Osm otázek "Co je pro vás při výběru práce důležité" (odpověď Ano/Ne).
+PREFERENCE = {
+    "mzda": "Mzda",
+    "bonusy": "Bonusy a benefity",
+    "dovolena": "Dovolená navíc",
+    "flexibilni_doba": "Flexibilní doba",
+    "work_life_balance": "Work-life balance",
+    "home_office": "Home office",
+    "karierni_rust": "Kariérní růst",
+    "jistota": "Jistota zaměstnání",
+}
 
 
 def cesta_k_souboru(nazev):
@@ -72,22 +93,54 @@ def nacti_surova_data():
 
 def vycisti_data(surova):
     """Jediné místo s pravidly čištění. Každé pravidlo má komentář s důvodem."""
-    raise NotImplementedError
+    # Bez očekávaného sloupce by grafy ukázaly nesmysl, proto raději skončíme
+    # chybou, která řekne, co chybí.
+    chybi = [sloupec for sloupec in SLOUPCE if sloupec not in surova.columns]
+    if chybi:
+        raise ValueError(f"V datech chybí sloupce: {', '.join(chybi)}")
+    # Průzkum (docs/PRUZKUM_DAT.md) nenašel chybějící hodnoty, duplicity ani
+    # překlepy v odpovědích. Data proto jen přejmenujeme a nic nemažeme.
+    # Odpovědi "Nevím", "Netýká se mě" a "Dosud nehledal/a" jsou skutečné
+    # odpovědi, ne chyby, a zůstávají.
+    return surova.rename(columns=SLOUPCE)[list(SLOUPCE.values())]
 
 
 def nacti_data():
     """Surová data přejmenuje podle SLOUPCE a vyčistí."""
-    raise NotImplementedError
+    return vycisti_data(nacti_surova_data())
 
 
 def vyber_data(rok, pohlavi, vekova_skupina, kraj):
     """Všechny podmínky platí současně. Původní df neměníme."""
-    raise NotImplementedError
+    vyber = df
+    if rok != "Všechny":
+        vyber = vyber.loc[vyber["rok"] == rok]
+    if pohlavi != "Všechny":
+        vyber = vyber.loc[vyber["pohlavi"] == pohlavi]
+    if vekova_skupina != "Všechny":
+        vyber = vyber.loc[vyber["vekova_skupina"] == vekova_skupina]
+    if kraj != "Všechny":
+        vyber = vyber.loc[vyber["kraj"] == kraj]
+    return vyber
 
 
-def podily_podle_roku(data, sloupec):
-    """Podíl odpovědí v procentech v rámci každého roku šetření."""
-    raise NotImplementedError
+def podily_podle_roku(data, sloupec, poradi):
+    """Podíl odpovědí v procentech v rámci každého roku šetření.
+
+    Vrací tabulku se sloupci rok, odpoved, podil. Odpovědi jsou v pořadí
+    podle poradi a chybějící odpověď má podíl 0, aby se sloupce neposouvaly.
+    """
+    if data.empty:
+        return pd.DataFrame(columns=["rok", "odpoved", "podil"])
+    # normalize="index" dělí počty součtem řádku, tedy počtem respondentů roku.
+    tabulka = pd.crosstab(data["rok"], data[sloupec], normalize="index") * 100
+    tabulka = tabulka.reindex(columns=poradi, fill_value=0)
+    tabulka = tabulka.reset_index().melt(id_vars="rok", var_name="odpoved",
+                                         value_name="podil")
+    return tabulka.sort_values(["rok"], kind="stable").reset_index(drop=True)
 
 
-# df = nacti_data()  # Zapneme, až bude načtení hotové.
+df = nacti_data()
+pohlavi = ["Všechny"] + sorted(df["pohlavi"].unique())
+vekove_skupiny = ["Všechny"] + sorted(df["vekova_skupina"].unique())
+kraje = ["Všechny"] + sorted(df["kraj"].unique())
