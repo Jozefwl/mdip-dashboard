@@ -6,32 +6,53 @@ Nepatří sem: komponenty (komponenty.py) ani úprava figur (grafy.py).
 Tento modul neimportuje nic z projektu.
 """
 
-# Barvy rolí. Hodnoty doladíme podle papírového návrhu v docs/navrh.
-AKCENT = "#087f8c"
-TMAVA = "#19324d"
-SEDA = "#61738a"
-POZADI = "#f2f5f9"
+# Barvy podle papírového návrhu v docs/navrh.
+TMAVA = "#1c3d6e"        # nadpis "Gen Z", rámečky grafů, text
+MODRA = "#2ea3dc"        # nadpis "na trhu práce", tlačítka
+SVETLE_MODRA = "#d4effa"  # pozadí filtrů a tlačítka Export
+SEDA = "#5d6f86"
+MRIZKA = "#e6ebf1"
+POZADI = "#f7f9fb"
 
 # Roky šetření mají ve všech grafech stejnou barvu i pořadí.
-BARVY_ROKU = {2025: "#2bb5e8", 2026: "#3fa35b"}
+# Tyto dvě barvy nepoužíváme nikde jinde, aby se nepletly.
+BARVY_ROKU = {2025: "#35b6e6", 2026: "#3f9d5c"}
+
+# Záložka Audit nemá roky jako série, má vlastní dvojice barev.
+BARVY_POHLAVI = {"Muž": "#2f6db3", "Žena": "#e08a2e"}
+BARVY_POZICE = {"Administrativní": "#6a4c93", "Manuální": "#c9a227"}
+BARVY_MAPY = ["#e3f3fb", "#9fd6f0", "#4fb0e0", "#2273b5", "#163f78"]
 
 # Karty: modrá pro neutrální počty, žlutá a červená pro varovné ukazatele.
-BARVA_KARTY_NEUTRALNI = "#2bb5e8"
-BARVA_KARTY_VAROVANI = "#f5c400"
-BARVA_KARTY_PROBLEM = "#e5383b"
+BARVA_KARTY_NEUTRALNI = "#4cbbe8"
+BARVA_KARTY_VAROVANI = "#ffd43b"
+BARVA_KARTY_PROBLEM = "#f0554f"
 
 # Hierarchie textu: nadpis, hodnota karty, nadpis grafu, popisky, poznámky.
 PISMO = "Arial, sans-serif"
-VELIKOST_NADPISU = "36px"
-VELIKOST_HODNOTY = "32px"
-VELIKOST_NADPISU_GRAFU = 20
+VELIKOST_NADPISU = "46px"
+VELIKOST_HODNOTY = "34px"
+VELIKOST_NADPISU_GRAFU = 17
 VELIKOST_TEXTU = 13
 VELIKOST_POZNAMKY = "12px"
 
 STYL_RADKU = {"display": "flex", "flexWrap": "wrap", "gap": "18px"}
-STYL_KARTY = {"backgroundColor": "white", "borderRadius": "12px",
-              "padding": "22px", "flex": "1 1 210px", "minWidth": 0,
-              "boxShadow": "0 2px 8px #10243b10"}
+STYL_KARTY = {"borderRadius": "14px", "padding": "18px 20px",
+              "flex": "1 1 210px", "minWidth": 0, "color": TMAVA,
+              "border": f"2px solid {TMAVA}"}
+STYL_RAMECKU = {"flex": "1 1 460px", "minWidth": 0, "backgroundColor": "white",
+                "border": f"2px solid {TMAVA}", "borderRadius": "14px",
+                "overflow": "hidden"}
+STYL_TLACITKA = {"backgroundColor": SVETLE_MODRA, "color": TMAVA,
+                 "border": f"2px solid {TMAVA}", "borderRadius": "20px",
+                 "padding": "8px 22px", "fontWeight": "700", "fontSize": "15px",
+                 "cursor": "pointer", "textDecoration": "none",
+                 "fontFamily": PISMO, "letterSpacing": "1px"}
+STYL_ZALOZKY = {"border": f"2px solid {TMAVA}", "borderRadius": "20px",
+                "padding": "8px 20px", "marginLeft": "8px", "color": TMAVA,
+                "backgroundColor": "white", "fontWeight": "700",
+                "letterSpacing": "1px"}
+STYL_VYBRANE_ZALOZKY = {**STYL_ZALOZKY, "backgroundColor": TMAVA, "color": "white"}
 STYL_STRANKY = {"fontFamily": PISMO, "color": TMAVA,
                 "backgroundColor": POZADI, "maxWidth": "1280px",
                 "margin": "0 auto", "padding": "24px"}

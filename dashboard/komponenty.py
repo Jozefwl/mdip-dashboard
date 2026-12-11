@@ -12,9 +12,29 @@ from dashboard import styl
 
 def vytvor_kartu(nazev, id_hodnoty, vysvetleni, barva):
     """Karta s názvem ukazatele, hodnotou a krátkým vysvětlením výpočtu."""
-    raise NotImplementedError
+    return html.Div([
+        html.P(nazev.upper(), style={"margin": "0 0 8px", "fontWeight": "700",
+                                     "letterSpacing": "1px", "fontSize": "14px"}),
+        html.Div(id=id_hodnoty, style={"fontSize": styl.VELIKOST_HODNOTY,
+                                       "fontWeight": "700"}),
+        html.P(vysvetleni, style={"fontSize": styl.VELIKOST_POZNAMKY,
+                                  "margin": "8px 0 0"}),
+    ], style={**styl.STYL_KARTY, "backgroundColor": barva})
 
 
 def vytvor_filtr(nazev, id_prvku, moznosti):
     """Popisek a rozbalovací seznam s výchozí volbou Všechny."""
-    raise NotImplementedError
+    return html.Div([
+        html.Label(nazev.upper(), htmlFor=id_prvku,
+                   style={"display": "block", "fontWeight": "700",
+                          "marginBottom": "6px", "letterSpacing": "1px",
+                          "fontSize": "13px"}),
+        dcc.Dropdown(id=id_prvku, options=moznosti,
+                     value="Všechny", clearable=False),
+    ], style={"flex": "1 1 160px", "minWidth": 0})
+
+
+def vytvor_ramecek_grafu(id_grafu, flex="1 1 460px"):
+    """Bílý rámeček s grafem. Šířku určuje flex, jako u řádků v Dash12."""
+    return html.Div(dcc.Graph(id=id_grafu, config={"displaylogo": False}),
+                    style={**styl.STYL_RAMECKU, "flex": flex})

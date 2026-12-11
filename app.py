@@ -17,18 +17,29 @@ from dashboard import audit, dotaznik, styl
 app = Dash(__name__)
 app.title = "Gen Z na trhu práce"
 
+# Nadpis má dvě barvy jako v papírovém návrhu.
+NADPIS = html.Header([
+    html.H1([
+        html.Span("GEN Z ", style={"color": styl.TMAVA}),
+        html.Span("NA TRHU PRÁCE", style={"color": styl.MODRA}),
+    ], style={"fontSize": styl.VELIKOST_NADPISU, "margin": "0",
+              "letterSpacing": "2px", "lineHeight": "1.1"}),
+], style={"marginBottom": "6px"})
+
 # Obsah obou záložek je přímo v dcc.Tab. Přepínání nepotřebuje callback.
+# Tlačítka záložek stojí vpravo nahoře vedle nadpisu jako v návrhu.
 app.layout = html.Div([
-    html.Header([
-        html.H1("Gen Z na trhu práce",
-                style={"fontSize": styl.VELIKOST_NADPISU, "margin": "10px 0"}),
-    ]),
+    NADPIS,
     dcc.Tabs(id="zalozky", value="dotaznik", children=[
-        dcc.Tab(label="Dotazník", value="dotaznik",
+        dcc.Tab(label="DOTAZNÍK", value="dotaznik",
+                style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
                 children=dotaznik.vytvor_layout()),
-        dcc.Tab(label="Audit", value="audit",
+        dcc.Tab(label="AUDIT", value="audit",
+                style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
                 children=audit.vytvor_layout()),
-    ]),
+    ], style={"width": "300px", "marginLeft": "auto", "marginBottom": "18px"},
+       # Záporný okraj musí mít obal záložek; samotná lišta by se v něm ořízla.
+       parent_style={"marginTop": "-52px"}),
 ], style=styl.STYL_STRANKY)
 
 # 4. Callbacky jednotlivých záložek
