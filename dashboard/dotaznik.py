@@ -7,24 +7,120 @@ Pravidlo: všechny karty i grafy používají stejný výběr z vyber_data.
 Identifikátory prvků začínají předponou dotaznik-.
 """
 
-from dash import Input, Output, dcc, html
+from dash import Input, Output, html
 
 from dashboard import data, grafy, komponenty, styl
+
+NEGATIVNI = ["Spíše negativně", "Velmi negativně"]
+NEDOSTATEK = ["Spíše ne", "Ne"]
+
+
+def format_pocet(hodnota):
+    return f"{hodnota:,}".replace(",", " ")
+
+
+def format_procenta(hodnota):
+    return f"{hodnota:.1f} %".replace(".", ",")
+
+
+def podil(vyber, sloupec, odpovedi):
+    """Podíl respondentů v %, kteří odpověděli jednou z odpovědí."""
+    return 100 * vyber[sloupec].isin(odpovedi).mean()
 
 
 def vytvor_layout():
     """Obsah záložky. Obnovit je odkaz na /, načtení stránky vrátí filtry."""
     return html.Div([
-        html.P("Záložka Dotazník zatím není hotová."),
+        html.Div([
+            html.Div([
+                komponenty.vytvor_filtr("Rok", "dotaznik-rok", ["Všechny"] + data.ROKY),
+                komponenty.vytvor_filtr("Pohlaví", "dotaznik-pohlavi", data.pohlavi),
+                komponenty.vytvor_filtr("Věková skupina", "dotaznik-vekova-skupina",
+                                        data.vekove_skupiny),
+                komponenty.vytvor_filtr("Kraj", "dotaznik-kraj", data.kraje),
+                html.Div([
+                    html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
+            ], style=styl.STYL_RADKU),
+            html.P(id="dotaznik-popis-vyberu", role="status",
+                   style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
+        ], style={"backgroundColor": "white", "padding": "20px", "borderRadius": "14px",
+                  "marginBottom": "18px", "border": f"2px solid {styl.TMAVA}"}),
+        html.Div([
+            komponenty.vytvor_kartu("Počet respondentů", "dotaznik-kpi-pocet",
+                                    "Respondenti ve vybrané skupině",
+                                    styl.BARVA_KARTY_NEUTRALNI),
+            komponenty.vytvor_kartu("Negativní vnímání", "dotaznik-kpi-negativni",
+                                    "Vnímají trh práce spíše nebo velmi negativně",
+                                    styl.BARVA_KARTY_VAROVANI),
+            komponenty.vytvor_kartu("Nedostatek příležitostí", "dotaznik-kpi-prilezitosti",
+                                    "Příležitostí je podle nich spíše málo nebo málo",
+                                    styl.BARVA_KARTY_PROBLEM),
+            komponenty.vytvor_kartu("Doba hledání", "dotaznik-kpi-hledani",
+                                    "Nejčastější odpověď mezi těmi, kdo práci hledali",
+                                    styl.BARVA_KARTY_NEUTRALNI),
+        ], style=styl.STYL_RADKU),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-vlivu-veku"),
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-vnimani"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-delky-hledani"),
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-odmitnuti"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Footer([
+            html.P("Grafy ukazují podíl respondentů v % v rámci každého roku šetření. "
+                   "Vzorek 2026 je dvakrát větší než 2025, proto neporovnáváme počty."),
+            html.P("Pomlčka v kartě znamená, že pro prázdný výběr hodnota neexistuje."),
+        ], style={"fontSize": styl.VELIKOST_POZNAMKY, "color": styl.SEDA, "marginTop": "14px"}),
     ])
 
 
 def registruj_callbacky(app):
     """Propojí filtry se všemi kartami a grafy a tlačítko Export se stažením."""
-    # @app.callback(...)
-    # def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
-    #     Jeden výběr dat, ze kterého vznikne osm grafů, čtyři karty a popis.
-    #
-    # @app.callback(...)
-    # def exportuj_vyber(n_clicks, rok, pohlavi, vekova_skupina, kraj):
-    #     Aktuálně vyfiltrovaná data jako CSV přes dcc.Download.
+
+    # Jeden výběr dat, ze kterého vznikne každý graf, karta i popis.
+    # Osm Outputů odpovídá osmi položkám return, čtyři Inputy parametrům funkce.
+    @app.callback(
+        Output("dotaznik-graf-vlivu-veku", "figure"),
+        Output("dotaznik-graf-vnimani", "figure"),
+        Output("dotaznik-graf-delky-hledani", "figure"),
+        Output("dotaznik-graf-odmitnuti", "figure"),
+        Output("dotaznik-kpi-pocet", "children"),
+        Output("dotaznik-kpi-negativni", "children"),
+        Output("dotaznik-kpi-prilezitosti", "children"),
+        Output("dotaznik-kpi-hledani", "children"),
+        Output("dotaznik-popis-vyberu", "children"),
+        Input("dotaznik-rok", "value"),
+        Input("dotaznik-pohlavi", "value"),
+        Input("dotaznik-vekova-skupina", "value"),
+        Input("dotaznik-kraj", "value"),
+    )
+    def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
+        vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
+        pocet = format_pocet(len(vyber))
+        # Podíl ani nejčastější odpověď z prázdného výběru neexistují.
+        if vyber.empty:
+            negativni = "—"
+            prilezitosti = "—"
+            hledani = "—"
+        else:
+            negativni = format_procenta(podil(vyber, "vnimani_trhu", NEGATIVNI))
+            prilezitosti = format_procenta(podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK))
+            # Kdo práci zatím nehledal, do doby hledání nepočítáme.
+            hledali = vyber.loc[vyber["delka_hledani"] != "Dosud nehledal/a", "delka_hledani"]
+            hledani = hledali.mode().iloc[0] if not hledali.empty else "—"
+        popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
+                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {format_pocet(len(data.df))} "
+                 f"respondentů.")
+        return (
+            grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure
+            grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
+            grafy.vytvor_graf_delky_hledani(vyber),  # 3: dotaznik-graf-delky-hledani.figure
+            grafy.vytvor_graf_odmitnuti(vyber),      # 4: dotaznik-graf-odmitnuti.figure
+            pocet,                                   # 5: dotaznik-kpi-pocet.children
+            negativni,                               # 6: dotaznik-kpi-negativni.children
+            prilezitosti,                            # 7: dotaznik-kpi-prilezitosti.children
+            hledani,                                 # 8: dotaznik-kpi-hledani.children
+            popis,                                   # 9: dotaznik-popis-vyberu.children
+        )

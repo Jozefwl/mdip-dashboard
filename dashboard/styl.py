@@ -18,6 +18,17 @@ POZADI = "#f7f9fb"
 # Tyto dvě barvy nepoužíváme nikde jinde, aby se nepletly.
 BARVY_ROKU = {2025: "#35b6e6", 2026: "#3f9d5c"}
 
+# Skládané grafy mají jako série odpovědi, ne roky. Ano je tmavé, Ne světlé,
+# nerozhodné odpovědi šedé, aby šlo o jinou paletu než barvy roků.
+BARVY_ODPOVEDI = {"Ano": "#1c3d6e", "Ne": "#9db4cf", "Nevím": "#d5dbe2",
+                  "Netýká se mě": "#d5dbe2"}
+# Škála od negativní po pozitivní: červené odstíny, šedý střed, modré odstíny.
+BARVY_SKALY = {"Velmi negativně": "#b8312f", "Spíše negativně": "#ec8b6b",
+               "Neutrálně": "#cfd6de", "Spíše pozitivně": "#7aa6d6",
+               "Velmi pozitivně": "#1f4e8c",
+               "Ne": "#b8312f", "Spíše ne": "#ec8b6b",
+               "Spíše ano": "#7aa6d6", "Ano": "#1f4e8c"}
+
 # Záložka Audit nemá roky jako série, má vlastní dvojice barev.
 BARVY_POHLAVI = {"Muž": "#2f6db3", "Žena": "#e08a2e"}
 BARVY_POZICE = {"Administrativní": "#6a4c93", "Manuální": "#c9a227"}

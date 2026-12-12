@@ -11,6 +11,8 @@ Nad každou funkcí je komentář s účelem grafu.
 import plotly.graph_objects as go
 
 from dashboard import styl
+from dashboard.data import (PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI, PORADI_VLIVU_VEKU,
+                            ROKY, podily_podle_roku)
 
 
 def uprav_graf(fig, vyska=360):
@@ -43,10 +45,187 @@ def prazdny_graf(nadpis):
 
 
 # Grafy záložky Dotazník. Všechny porovnávají podíly odpovědí v letech 2025 a 2026.
-# vytvor_graf_vlivu_veku(data)        Ovlivňuje věk šanci na přijetí
-# vytvor_graf_vnimani(data)           Vnímání trhu práce
-# vytvor_graf_delky_hledani(data)     Doba hledání posledního zaměstnání
-# vytvor_graf_odmitnuti(data)         Počet odmítnutí uchazeče
+# Typ grafu volíme podle typu otázky (viz docs/ARCHITECTURE.md, část 5).
+def nastav_osu_hodnot(fig, max_osy, vodorovne):
+    """Pevný rozsah procentní osy, aby malá skupina nevypadala dramatičtěji než celek."""
+    krok = 20 if max_osy > 60 else 10
+    osa = dict(range=[0, max_osy], dtick=krok, ticksuffix=" %", title_text="")
+    if vodorovne:
+        fig.update_xaxes(**osa)
+    else:
+        fig.update_yaxes(**osa)
+
+
+def vytvor_graf_podilu(data, sloupec, poradi, nadpis, vodorovne=False, max_osy=100,
+                       popisky=None):
+    """Seskupené sloupce: jedna série za každý rok, podíl v % v rámci roku.
+
+    Hodí se pro pořadové odpovědi, kde nás zajímá tvar rozdělení.
+    popisky: kratší text na osu pro dlouhé odpovědi, {odpověď: popisek}.
+    """
+    if data.empty:
+        return prazdny_graf(nadpis)
+    podily = podily_podle_roku(data, sloupec, poradi)
+    fig = go.Figure()
+    for rok in ROKY:
+        cast = podily.loc[podily["rok"] == rok]
+        if cast.empty:
+            continue
+        if vodorovne:
+            fig.add_trace(go.Bar(x=cast["podil"], y=cast["odpoved"], orientation="h",
+                                 name=str(rok), marker_color=styl.BARVY_ROKU[rok],
+                                 texttemplate="%{x:.0f} %", textposition="outside",
+                                 hovertemplate="%{y}<br>%{x:.1f} %<extra>" + str(rok) + "</extra>"))
+        else:
+            fig.add_trace(go.Bar(x=cast["odpoved"], y=cast["podil"],
+                                 name=str(rok), marker_color=styl.BARVY_ROKU[rok],
+                                 texttemplate="%{y:.0f} %", textposition="outside",
+                                 hovertemplate="%{x}<br>%{y:.1f} %<extra>" + str(rok) + "</extra>"))
+    fig.update_traces(cliponaxis=False, textfont_size=11)
+    # Když podíl v malé skupině přeleze maximum, ukážeme celou škálu 0-100,
+    # protože oříznutý sloupec by lhal víc než větší osa.
+    if podily["podil"].max() > max_osy:
+        max_osy = 100
+    osa_kategorii = dict(categoryorder="array", categoryarray=poradi, title_text="",
+                         ticksuffix="  " if vodorovne else "")
+    if popisky:
+        osa_kategorii["tickvals"] = poradi
+        osa_kategorii["ticktext"] = [popisky.get(o, o) for o in poradi]
+    fig.update_layout(title=nadpis, barmode="group")
+    nastav_osu_hodnot(fig, max_osy, vodorovne)
+    if vodorovne:
+        # Pořadí odpovědí čteme shora dolů, proto je osa kategorií obrácená.
+        fig.update_yaxes(**osa_kategorii, autorange="reversed")
+    else:
+        fig.update_xaxes(**osa_kategorii)
+    uprav_graf(fig)
+    fig.update_xaxes(showgrid=vodorovne)
+    fig.update_yaxes(showgrid=not vodorovne)
+    return fig
+
+
+def vytvor_graf_skladany(data, sloupec, poradi, nadpis):
+    """Skládaný pruh do 100 %: jeden řádek za rok, série jsou odpovědi.
+
+    Hodí se pro odpovědi, které dohromady tvoří celek (Ano / Nevím / Ne).
+    """
+    if data.empty:
+        return prazdny_graf(nadpis)
+    podily = podily_podle_roku(data, sloupec, poradi)
+    podily["rok"] = podily["rok"].astype(str)
+    fig = go.Figure()
+    for odpoved in poradi:
+        cast = podily.loc[podily["odpoved"] == odpoved]
+        fig.add_trace(go.Bar(x=cast["podil"], y=cast["rok"], orientation="h",
+                             name=odpoved, marker_color=styl.BARVY_ODPOVEDI[odpoved],
+                             texttemplate="%{x:.0f} %", textposition="inside",
+                             insidetextanchor="middle",
+                             hovertemplate=odpoved + "<br>%{y}: %{x:.1f} %<extra></extra>"))
+    fig.update_layout(title=nadpis, barmode="stack", legend_traceorder="normal")
+    nastav_osu_hodnot(fig, 100, vodorovne=True)
+    # Starší rok nahoře, stejně jako v legendě ostatních grafů.
+    # Roky jsou zde kategorie; bez type="category" by z nich Plotly udělal čísla.
+    fig.update_yaxes(type="category", categoryorder="array",
+                     categoryarray=[str(r) for r in ROKY],
+                     autorange="reversed", ticksuffix="  ", title_text="")
+    uprav_graf(fig)
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+def vytvor_graf_divergentni(data, sloupec, zaporne, stredni, kladne, nadpis, max_osy=80):
+    """Divergentní pruh pro škálu odpovědí: negativní vlevo od nuly, pozitivní vpravo.
+
+    zaporne a kladne jsou seřazené od nuly ven. Střední odpověď (např. Neutrálně)
+    rozdělíme napůl na obě strany, jak je u Likertových škál zvykem.
+    """
+    if data.empty:
+        return prazdny_graf(nadpis)
+    poradi = list(reversed(zaporne)) + ([stredni] if stredni else []) + kladne
+    podily = podily_podle_roku(data, sloupec, poradi)
+    podily["rok"] = podily["rok"].astype(str)
+    fig = go.Figure()
+    # Při barmode="relative" se série skládají od nuly v pořadí přidání,
+    # proto přidáváme od středu ven. Pořadí v legendě určuje legendrank.
+    poradi_vrstev = []
+    if stredni:
+        poradi_vrstev += [(stredni, -0.5), (stredni, 0.5)]
+    poradi_vrstev += [(o, -1) for o in zaporne] + [(o, 1) for o in kladne]
+    for odpoved, smer in poradi_vrstev:
+        cast = podily.loc[podily["odpoved"] == odpoved]
+        fig.add_trace(go.Bar(
+            x=cast["podil"] * smer, y=cast["rok"], orientation="h", name=odpoved,
+            marker_color=styl.BARVY_SKALY[odpoved], legendgroup=odpoved,
+            legendrank=poradi.index(odpoved), showlegend=smer != 0.5,
+            customdata=cast["podil"],
+            hovertemplate=odpoved + "<br>%{y}: %{customdata:.1f} %<extra></extra>",
+        ))
+    # Na konce pruhů napíšeme součet negativních a pozitivních odpovědí,
+    # aby hlavní sdělení bylo čitelné i bez najetí myší.
+    nejvic = 0
+    for rok in podily["rok"].unique():
+        cast = podily.loc[podily["rok"] == rok]
+        stred = cast.loc[cast["odpoved"] == stredni, "podil"].sum() / 2
+        vlevo = cast.loc[cast["odpoved"].isin(zaporne), "podil"].sum()
+        vpravo = cast.loc[cast["odpoved"].isin(kladne), "podil"].sum()
+        nejvic = max(nejvic, vlevo + stred, vpravo + stred)
+        # Na kategoriální ose se poloha anotace zadává pořadím kategorie, ne textem.
+        radek = ROKY.index(int(rok))
+        fig.add_annotation(x=-(vlevo + stred), y=radek, text=f"{vlevo:.0f} %",
+                           xanchor="right", showarrow=False, xshift=-4)
+        fig.add_annotation(x=vpravo + stred, y=radek, text=f"{vpravo:.0f} %",
+                           xanchor="left", showarrow=False, xshift=4)
+    # Kdyby malá skupina měla na jedné straně víc než max_osy, rozšíříme osu.
+    if nejvic > max_osy - 10:
+        max_osy = 100
+    hodnoty = list(range(-max_osy, max_osy + 1, 20))
+    fig.update_layout(title=nadpis, barmode="relative")
+    fig.update_xaxes(range=[-max_osy, max_osy], tickvals=hodnoty,
+                     ticktext=[f"{abs(h)} %" for h in hodnoty], zeroline=True,
+                     zerolinecolor=styl.TMAVA, zerolinewidth=1.5, title_text="")
+    # Roky jsou zde kategorie; bez type="category" by z nich Plotly udělal čísla.
+    fig.update_yaxes(type="category", categoryorder="array",
+                     categoryarray=[str(r) for r in ROKY],
+                     autorange="reversed", ticksuffix="  ", title_text="")
+    uprav_graf(fig)
+    # Pět položek legendy se nahoru nevejde, dáváme ji pod graf.
+    fig.update_layout(legend=dict(y=-0.15, x=0.5, xanchor="center", yanchor="top"),
+                      margin=dict(b=75))
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+# Účel: kolik respondentů si myslí, že jim věk brání v přijetí.
+# Tři odpovědi tvoří celek, proto skládaný pruh do 100 %.
+def vytvor_graf_vlivu_veku(data):
+    return vytvor_graf_skladany(data, "vek_ovlivnuje_prijeti", PORADI_VLIVU_VEKU,
+                                "Ovlivňuje věk šanci na přijetí?")
+
+
+# Účel: jak respondenti vnímají český trh práce. Škála od negativní po pozitivní,
+# proto divergentní pruh; na první pohled je vidět, která strana převažuje.
+def vytvor_graf_vnimani(data):
+    return vytvor_graf_divergentni(data, "vnimani_trhu",
+                                   ["Spíše negativně", "Velmi negativně"], "Neutrálně",
+                                   ["Spíše pozitivně", "Velmi pozitivně"],
+                                   "Vnímání trhu práce")
+
+
+# Účel: jak dlouho respondenti hledali poslední zaměstnání (rozdělení podle roku).
+def vytvor_graf_delky_hledani(data):
+    return vytvor_graf_podilu(data, "delka_hledani", PORADI_DELKY_HLEDANI,
+                              "Doba hledání posledního zaměstnání", vodorovne=True,
+                              max_osy=60)
+
+
+# Účel: kolikrát byli respondenti při hledání práce odmítnuti (rozdělení podle roku).
+def vytvor_graf_odmitnuti(data):
+    return vytvor_graf_podilu(data, "pocet_odmitnuti", PORADI_ODMITNUTI,
+                              "Počet odmítnutí uchazeče", max_osy=60,
+                              popisky={"Dosud se neucházel/a": "Dosud se<br>neucházel/a"})
+
+
+# Zbývající grafy záložky Dotazník:
 # vytvor_graf_praxe(data)             Praxe u juniorských pracovních pozic
 # vytvor_graf_dostupnosti(data)       Dostupnost pracovních příležitostí
 # vytvor_graf_stereotypu(data)        Stereotypy a předsudky
