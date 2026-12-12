@@ -11,8 +11,9 @@ Nad každou funkcí je komentář s účelem grafu.
 import plotly.graph_objects as go
 
 from dashboard import styl
-from dashboard.data import (PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI, PORADI_VLIVU_VEKU,
-                            ROKY, podily_podle_roku)
+from dashboard.data import (PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI, PORADI_PRAXE,
+                            PORADI_STEREOTYPU, PORADI_VLIVU_VEKU, PREFERENCE, ROKY,
+                            podily_podle_roku)
 
 
 def uprav_graf(fig, vyska=360):
@@ -225,8 +226,90 @@ def vytvor_graf_odmitnuti(data):
                               popisky={"Dosud se neucházel/a": "Dosud se<br>neucházel/a"})
 
 
-# Zbývající grafy záložky Dotazník:
-# vytvor_graf_praxe(data)             Praxe u juniorských pracovních pozic
-# vytvor_graf_dostupnosti(data)       Dostupnost pracovních příležitostí
-# vytvor_graf_stereotypu(data)        Stereotypy a předsudky
-# vytvor_graf_preferenci(data)        Preference Gen Z
+# Účel: jak respondenti vidí požadavek praxe u juniorských pozic.
+# Tři části celku, proto prstencový graf; každý rok má vlastní prstenec.
+def vytvor_graf_praxe(data):
+    nadpis = "Praxe u juniorských pracovních pozic"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    podily = podily_podle_roku(data, "pozadavek_praxe", PORADI_PRAXE)
+    roky = [r for r in ROKY if r in podily["rok"].values]
+    fig = go.Figure()
+    for i, rok in enumerate(roky):
+        cast = podily.loc[podily["rok"] == rok]
+        # Každý prstenec dostane svou část šířky grafu.
+        sirka = 1 / len(roky)
+        fig.add_trace(go.Pie(
+            labels=cast["odpoved"], values=cast["podil"], hole=0.55, sort=False,
+            direction="clockwise", domain=dict(x=[i * sirka + 0.02, (i + 1) * sirka - 0.02]),
+            marker=dict(colors=[styl.BARVY_ODPOVEDI[o] for o in cast["odpoved"]],
+                        line=dict(color="white", width=2)),
+            texttemplate="%{value:.0f} %", name=str(rok),
+            hovertemplate="%{label}: %{value:.1f} %<extra>" + str(rok) + "</extra>",
+        ))
+        fig.add_annotation(text=f"<b>{rok}</b>", x=(i + 0.5) * sirka, y=0.5,
+                           xref="paper", yref="paper", showarrow=False,
+                           font=dict(size=18, color=styl.BARVY_ROKU[rok]))
+    fig.update_layout(title=nadpis)
+    uprav_graf(fig)
+    fig.update_layout(legend=dict(y=-0.05, x=0.5, xanchor="center", yanchor="top"))
+    return fig
+
+
+# Účel: kolik respondentů vidí na trhu dost pracovních příležitostí.
+# Škála od Ne po Ano, proto divergentní pruh jako u vnímání trhu.
+def vytvor_graf_dostupnosti(data):
+    return vytvor_graf_divergentni(data, "dostupnost_prilezitosti", ["Spíše ne", "Ne"],
+                                   None, ["Spíše ano", "Ano"],
+                                   "Dostupnost pracovních příležitostí")
+
+
+# Účel: kolik respondentů se setkalo se stereotypem nebo předsudkem kvůli věku.
+def vytvor_graf_stereotypu(data):
+    return vytvor_graf_skladany(data, "stereotyp", PORADI_STEREOTYPU,
+                                "Setkali se se stereotypy a předsudky?")
+
+
+# Účel: co je pro Gen Z při výběru práce důležité a jak se to mezi roky změnilo.
+# Osm položek a dva roky: bodový graf, kde čára spojuje rok 2025 a 2026.
+def vytvor_graf_preferenci(data):
+    nadpis = "Preference Gen Z: co je při výběru práce důležité"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    sloupce = list(PREFERENCE)
+    podily = (data[sloupce] == "Ano").groupby(data["rok"]).mean() * 100
+    podily.columns = [PREFERENCE[s] for s in sloupce]
+    # Položky řadíme podle podílu v celém výběru, nejdůležitější nahoře.
+    celek = ((data[sloupce] == "Ano").mean() * 100).rename(PREFERENCE)
+    poradi = list(celek.sort_values(ascending=False).index)
+    fig = go.Figure()
+    if len(podily) == 2:
+        x_car, y_car = [], []
+        for polozka in poradi:
+            x_car += [podily.loc[ROKY[0], polozka], podily.loc[ROKY[1], polozka], None]
+            y_car += [polozka, polozka, None]
+        fig.add_trace(go.Scatter(x=x_car, y=y_car, mode="lines", showlegend=False,
+                                 line=dict(color=styl.MRIZKA, width=6), hoverinfo="skip"))
+    for rok in podily.index:
+        hodnoty = podily.loc[rok, poradi]
+        # Popisek dáme na tu stranu bodu, kde nepřekáží druhému roku.
+        if len(podily) == 2:
+            jiny = podily.loc[[r for r in podily.index if r != rok][0], poradi]
+            pozice = ["middle right" if h >= j else "middle left"
+                      for h, j in zip(hodnoty, jiny)]
+        else:
+            pozice = "middle right"
+        fig.add_trace(go.Scatter(
+            x=hodnoty, y=poradi, mode="markers+text", name=str(rok),
+            marker=dict(color=styl.BARVY_ROKU[rok], size=13),
+            text=[f"{h:.0f} %" for h in hodnoty], textposition=pozice,
+            textfont=dict(size=11), cliponaxis=False,
+            hovertemplate="%{y}<br>%{x:.1f} %<extra>" + str(rok) + "</extra>",
+        ))
+    fig.update_layout(title=nadpis)
+    fig.update_xaxes(range=[0, 100], dtick=20, ticksuffix=" %", title_text="")
+    fig.update_yaxes(categoryorder="array", categoryarray=poradi, autorange="reversed",
+                     ticksuffix="  ", title_text="")
+    uprav_graf(fig, vyska=400)
+    fig.update_yaxes(showgrid=False)
+    return fig

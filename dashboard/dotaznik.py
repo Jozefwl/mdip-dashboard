@@ -68,6 +68,15 @@ def vytvor_layout():
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-delky-hledani"),
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-odmitnuti"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-praxe"),
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-dostupnosti"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        # Preference jsou nejširší graf, stejně jako v papírovém návrhu.
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-stereotypu", flex="1 1 380px"),
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-preferenci", flex="2 1 560px"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
         html.Footer([
             html.P("Grafy ukazují podíl respondentů v % v rámci každého roku šetření. "
                    "Vzorek 2026 je dvakrát větší než 2025, proto neporovnáváme počty."),
@@ -80,12 +89,16 @@ def registruj_callbacky(app):
     """Propojí filtry se všemi kartami a grafy a tlačítko Export se stažením."""
 
     # Jeden výběr dat, ze kterého vznikne každý graf, karta i popis.
-    # Osm Outputů odpovídá osmi položkám return, čtyři Inputy parametrům funkce.
+    # Třináct Outputů odpovídá třinácti položkám return, čtyři Inputy parametrům funkce.
     @app.callback(
         Output("dotaznik-graf-vlivu-veku", "figure"),
         Output("dotaznik-graf-vnimani", "figure"),
         Output("dotaznik-graf-delky-hledani", "figure"),
         Output("dotaznik-graf-odmitnuti", "figure"),
+        Output("dotaznik-graf-praxe", "figure"),
+        Output("dotaznik-graf-dostupnosti", "figure"),
+        Output("dotaznik-graf-stereotypu", "figure"),
+        Output("dotaznik-graf-preferenci", "figure"),
         Output("dotaznik-kpi-pocet", "children"),
         Output("dotaznik-kpi-negativni", "children"),
         Output("dotaznik-kpi-prilezitosti", "children"),
@@ -118,9 +131,13 @@ def registruj_callbacky(app):
             grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
             grafy.vytvor_graf_delky_hledani(vyber),  # 3: dotaznik-graf-delky-hledani.figure
             grafy.vytvor_graf_odmitnuti(vyber),      # 4: dotaznik-graf-odmitnuti.figure
-            pocet,                                   # 5: dotaznik-kpi-pocet.children
-            negativni,                               # 6: dotaznik-kpi-negativni.children
-            prilezitosti,                            # 7: dotaznik-kpi-prilezitosti.children
-            hledani,                                 # 8: dotaznik-kpi-hledani.children
-            popis,                                   # 9: dotaznik-popis-vyberu.children
+            grafy.vytvor_graf_praxe(vyber),          # 5: dotaznik-graf-praxe.figure
+            grafy.vytvor_graf_dostupnosti(vyber),    # 6: dotaznik-graf-dostupnosti.figure
+            grafy.vytvor_graf_stereotypu(vyber),     # 7: dotaznik-graf-stereotypu.figure
+            grafy.vytvor_graf_preferenci(vyber),     # 8: dotaznik-graf-preferenci.figure
+            pocet,                                   # 9: dotaznik-kpi-pocet.children
+            negativni,                               # 10: dotaznik-kpi-negativni.children
+            prilezitosti,                            # 11: dotaznik-kpi-prilezitosti.children
+            hledani,                                 # 12: dotaznik-kpi-hledani.children
+            popis,                                   # 13: dotaznik-popis-vyberu.children
         )
