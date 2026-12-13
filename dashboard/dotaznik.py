@@ -7,7 +7,7 @@ Pravidlo: všechny karty i grafy používají stejný výběr z vyber_data.
 Identifikátory prvků začínají předponou dotaznik-.
 """
 
-from dash import Input, Output, html
+from dash import Input, Output, State, dcc, html
 
 from dashboard import data, grafy, komponenty, styl
 
@@ -40,6 +40,8 @@ def vytvor_layout():
                 komponenty.vytvor_filtr("Kraj", "dotaznik-kraj", data.kraje),
                 html.Div([
                     html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                    html.Button("Export", id="dotaznik-export", style=styl.STYL_TLACITKA),
+                    dcc.Download(id="dotaznik-stazeni"),
                 ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
             ], style=styl.STYL_RADKU),
             html.P(id="dotaznik-popis-vyberu", role="status",
@@ -141,3 +143,20 @@ def registruj_callbacky(app):
             hledani,                                 # 12: dotaznik-kpi-hledani.children
             popis,                                   # 13: dotaznik-popis-vyberu.children
         )
+
+    # Export stáhne přesně ty řádky, ze kterých jsou spočítané karty a grafy.
+    # Filtry jsou State: export se spustí jen kliknutím, ne změnou filtru.
+    @app.callback(
+        Output("dotaznik-stazeni", "data"),
+        Input("dotaznik-export", "n_clicks"),
+        State("dotaznik-rok", "value"),
+        State("dotaznik-pohlavi", "value"),
+        State("dotaznik-vekova-skupina", "value"),
+        State("dotaznik-kraj", "value"),
+        prevent_initial_call=True,
+    )
+    def exportuj_vyber(n_clicks, rok, pohlavi, vekova_skupina, kraj):
+        vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
+        tabulka = data.na_puvodni_hlavicky(vyber).to_csv(index=False)
+        # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.
+        return dcc.send_string("\ufeff" + tabulka, "dotaznik_vyber.csv")

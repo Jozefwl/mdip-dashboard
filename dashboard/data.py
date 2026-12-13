@@ -140,6 +140,12 @@ def podily_podle_roku(data, sloupec, poradi):
     return tabulka.sort_values(["rok"], kind="stable").reset_index(drop=True)
 
 
+def na_puvodni_hlavicky(data):
+    """Pro export vrátí původní názvy sloupců, jak jsou v CSV šetření."""
+    puvodni = {kratky: dlouhy for dlouhy, kratky in SLOUPCE.items()}
+    return data.rename(columns=puvodni)
+
+
 df = nacti_data()
 pohlavi = ["Všechny"] + sorted(df["pohlavi"].unique())
 vekove_skupiny = ["Všechny"] + sorted(df["vekova_skupina"].unique())
