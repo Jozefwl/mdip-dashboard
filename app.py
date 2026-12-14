@@ -44,6 +44,7 @@ app.layout = html.Div([
 
 # 4. Callbacky jednotlivých záložek
 dotaznik.registruj_callbacky(app)
+audit.registruj_callbacky(app)
 
 # 5. Spuštění místního serveru; po změně kódu Stop, Run a obnovení stránky.
 if __name__ == "__main__":

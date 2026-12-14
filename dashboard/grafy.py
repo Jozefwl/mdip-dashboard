@@ -11,9 +11,10 @@ Nad každou funkcí je komentář s účelem grafu.
 import plotly.graph_objects as go
 
 from dashboard import styl
-from dashboard.data import (PORADI_DELKY_HLEDANI, PORADI_ODMITNUTI, PORADI_PRAXE,
+from dashboard.data import (MAX_FIREM_V_KRAJI, POLOHY_POPISKU, PORADI_DELKY_HLEDANI,
+                            PORADI_GENERACI, PORADI_ODMITNUTI, PORADI_PRAXE,
                             PORADI_STEREOTYPU, PORADI_VLIVU_VEKU, PREFERENCE, ROKY,
-                            podily_podle_roku)
+                            kraje_geojson, mira_odezvy, podily_podle_roku)
 
 
 def uprav_graf(fig, vyska=360):
@@ -311,5 +312,93 @@ def vytvor_graf_preferenci(data):
     fig.update_yaxes(categoryorder="array", categoryarray=poradi, autorange="reversed",
                      ticksuffix="  ", title_text="")
     uprav_graf(fig, vyska=400)
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+# Grafy záložky Audit. Data auditu jsou zatím simulovaná.
+
+# Účel: kde jsou oslovené firmy. Kraj s nulou zůstává na mapě vidět,
+# barevná škála je pevná pro celý audit, aby se kraje daly porovnat i po filtru.
+def vytvor_graf_mapy(data):
+    nadpis = "Oslovené firmy v rámci krajů"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    firmy = data.groupby("kraj")["id_firmy"].nunique()
+    firmy = firmy.reindex(list(POLOHY_POPISKU), fill_value=0)
+    fig = go.Figure(go.Choropleth(
+        geojson=kraje_geojson, featureidkey="properties.kraj",
+        locations=firmy.index, z=firmy.values, zmin=0, zmax=MAX_FIREM_V_KRAJI,
+        colorscale=styl.BARVY_MAPY, marker_line_color=styl.TMAVA, marker_line_width=1.2,
+        colorbar=dict(title="firem", thickness=14, len=0.8),
+        hovertemplate="%{location}<br>%{z} firem<extra></extra>",
+    ))
+    # Čísla přímo v krajích, aby se mapa dala číst i bez najetí myší.
+    fig.add_trace(go.Scattergeo(
+        lon=[POLOHY_POPISKU[k][0] for k in firmy.index],
+        lat=[POLOHY_POPISKU[k][1] for k in firmy.index],
+        text=[str(n) for n in firmy.values], mode="text", hoverinfo="skip",
+        # Na tmavších krajích je tmavé číslo špatně čitelné, tam píšeme bíle.
+        textfont=dict(size=15, family="Arial Black, Arial",
+                      color=["white" if n > MAX_FIREM_V_KRAJI / 2 else styl.TMAVA
+                             for n in firmy.values]),
+        showlegend=False,
+    ))
+    fig.update_geos(fitbounds="locations", visible=False)
+    fig.update_layout(title=nadpis)
+    uprav_graf(fig, vyska=470)
+    fig.update_layout(margin=dict(l=10, r=10, t=60, b=10))
+    return fig
+
+
+# Účel: jak často firmy odpověděly na CV podle generace uchazeče a pohlaví.
+def vytvor_graf_reakci_generace(data):
+    nadpis = "Reakce podle generace (% CV s odpovědí)"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    miry = mira_odezvy(data, ["generace", "pohlavi"])
+    fig = go.Figure()
+    for pohlavi in ["Muž", "Žena"]:
+        cast = miry.loc[miry["pohlavi"] == pohlavi].set_index("generace")
+        cast = cast.reindex([g for g in PORADI_GENERACI if g in cast.index])
+        if cast.empty:
+            continue
+        fig.add_trace(go.Bar(
+            x=cast.index, y=cast["mira"], name=pohlavi,
+            marker_color=styl.BARVY_POHLAVI[pohlavi], customdata=cast["pocet"],
+            texttemplate="%{y:.0f} %", textposition="outside", cliponaxis=False,
+            hovertemplate="%{x}, " + pohlavi + "<br>%{y:.1f} % z %{customdata} CV<extra></extra>",
+        ))
+    fig.update_layout(title=nadpis, barmode="group")
+    fig.update_xaxes(categoryorder="array", categoryarray=PORADI_GENERACI, title_text="")
+    # Stejné pravidlo jako u dotazníku: pevná osa, jen při přetečení celá škála.
+    nastav_osu_hodnot(fig, 100 if miry["mira"].max() > 60 else 60, vodorovne=False)
+    uprav_graf(fig)
+    fig.update_xaxes(showgrid=False)
+    return fig
+
+
+# Účel: jak se míra odezvy liší mezi administrativními a manuálními pozicemi
+# u jednotlivých generací. Dvě kategorie naráz, proto tepelná mapa s % v buňkách.
+def vytvor_graf_reakci_pozice(data):
+    nadpis = "Reakce podle typu pozice (% CV s odpovědí)"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    miry = mira_odezvy(data, ["typ_pozice", "generace"])
+    tabulka = miry.pivot(index="typ_pozice", columns="generace", values="mira")
+    tabulka = tabulka.reindex(columns=PORADI_GENERACI)
+    fig = go.Figure(go.Heatmap(
+        z=tabulka.values, x=tabulka.columns, y=tabulka.index,
+        # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu, číslo v buňce je přesné.
+        zmin=0, zmax=60, colorscale=styl.BARVY_MAPY, xgap=4, ygap=4,
+        texttemplate="%{z:.0f} %", textfont=dict(size=16),
+        colorbar=dict(ticksuffix=" %", thickness=14, len=0.8),
+        hovertemplate="%{y}, %{x}<br>%{z:.1f} %<extra></extra>",
+    ))
+    fig.update_layout(title=nadpis)
+    fig.update_yaxes(ticksuffix="  ", title_text="")
+    fig.update_xaxes(title_text="", side="bottom")
+    uprav_graf(fig)
+    fig.update_xaxes(showgrid=False)
     fig.update_yaxes(showgrid=False)
     return fig

@@ -226,8 +226,19 @@ def vyber_audit(rok, kraj, generace, pohlavi, typ_pozice):
     return vyber
 
 
+def mira_odezvy(data, sloupce):
+    """Míra odezvy v % (podíl CV s reakcí) pro každou kombinaci sloupců."""
+    souhrn = data.groupby(sloupce, as_index=False).agg(pocet=("reakce", "size"),
+                                                       mira=("reakce", "mean"))
+    souhrn["mira"] = souhrn["mira"] * 100
+    return souhrn
+
+
 df_audit = nacti_audit()
 kraje_geojson = nacti_kraje()
 roky_auditu = ["Všechny"] + sorted(df_audit["rok"].unique().tolist())
 kraje_auditu = ["Všechny"] + sorted(df_audit["kraj"].unique())
 typy_pozic = ["Všechny"] + sorted(df_audit["typ_pozice"].unique())
+# Nejvyšší počet firem v jednom kraji za celý audit. Barevná škála mapy
+# se podle něj nastaví jednou a s filtry se nemění.
+MAX_FIREM_V_KRAJI = int(df_audit.groupby("kraj")["id_firmy"].nunique().max())

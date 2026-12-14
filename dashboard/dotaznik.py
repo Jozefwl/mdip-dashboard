@@ -15,14 +15,6 @@ NEGATIVNI = ["Spíše negativně", "Velmi negativně"]
 NEDOSTATEK = ["Spíše ne", "Ne"]
 
 
-def format_pocet(hodnota):
-    return f"{hodnota:,}".replace(",", " ")
-
-
-def format_procenta(hodnota):
-    return f"{hodnota:.1f} %".replace(".", ",")
-
-
 def podil(vyber, sloupec, odpovedi):
     """Podíl respondentů v %, kteří odpověděli jednou z odpovědí."""
     return 100 * vyber[sloupec].isin(odpovedi).mean()
@@ -113,20 +105,21 @@ def registruj_callbacky(app):
     )
     def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
         vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
-        pocet = format_pocet(len(vyber))
+        pocet = komponenty.format_pocet(len(vyber))
         # Podíl ani nejčastější odpověď z prázdného výběru neexistují.
         if vyber.empty:
             negativni = "—"
             prilezitosti = "—"
             hledani = "—"
         else:
-            negativni = format_procenta(podil(vyber, "vnimani_trhu", NEGATIVNI))
-            prilezitosti = format_procenta(podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK))
+            negativni = komponenty.format_procenta(podil(vyber, "vnimani_trhu", NEGATIVNI))
+            prilezitosti = komponenty.format_procenta(
+                podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK))
             # Kdo práci zatím nehledal, do doby hledání nepočítáme.
             hledali = vyber.loc[vyber["delka_hledani"] != "Dosud nehledal/a", "delka_hledani"]
             hledani = hledali.mode().iloc[0] if not hledali.empty else "—"
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
-                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {format_pocet(len(data.df))} "
+                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {komponenty.format_pocet(len(data.df))} "
                  f"respondentů.")
         return (
             grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure

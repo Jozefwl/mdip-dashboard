@@ -1,13 +1,23 @@
 """3. Komponenty: opakovaně použitelné části stránky.
 
 Cíl: karta a filtr vypadají na obou záložkách stejně.
-Patří sem: vytvor_kartu, vytvor_filtr a další malé stavební prvky.
+Patří sem: vytvor_kartu, vytvor_filtr, formátování čísel v kartách.
 Nepatří sem: data ani grafy. Komponenty o datech nic nevědí.
 """
 
 from dash import dcc, html
 
 from dashboard import styl
+
+
+def format_pocet(hodnota):
+    """Celé číslo s mezerou mezi tisíci: 1 200."""
+    return f"{hodnota:,}".replace(",", " ")
+
+
+def format_procenta(hodnota):
+    """Procenta na jedno desetinné místo s desetinnou čárkou: 24,8 %."""
+    return f"{hodnota:.1f} %".replace(".", ",")
 
 
 def vytvor_kartu(nazev, id_hodnoty, vysvetleni, barva):
