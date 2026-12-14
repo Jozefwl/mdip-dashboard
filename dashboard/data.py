@@ -1,14 +1,18 @@
 """1. Data: načtení, čištění, výběr podle filtrů a výpočty.
 
 Cíl: jediné místo, které ví, odkud data pocházejí a jak se jmenují sloupce.
-Patří sem: načtení CSV, pravidla čištění, vyber_data, pořadí kategorií, podíly.
-Nepatří sem: grafy ani komponenty. Modul importuje pouze pandas.
-Pravidlo: df se načte jednou při importu a potom se už nemění.
+Patří sem: načtení CSV dotazníku a auditu, hranice krajů pro mapu, pravidla
+čištění, vyber_data a vyber_audit, pořadí kategorií, podíly.
+Nepatří sem: grafy ani komponenty. Modul importuje jen pandas a standardní
+knihovnu Pythonu.
+Pravidlo: df a df_audit se načtou jednou při importu a potom se už nemění.
 Data nejsou v gitu. Čtou se z CDN, nebo ze složky data/, pokud tam soubory jsou.
 """
 
+import json
 import os
 from pathlib import Path
+from urllib.request import urlopen
 
 import pandas as pd
 
@@ -18,6 +22,9 @@ SOUBORY_DAT = [
     "kvantititativni_vyzkum_data_2025.csv",
     "kvantititativni_vyzkum_data_2026.csv",
 ]
+# Audit CV: jeden řádek = jedno odeslané CV. Hranice krajů pro mapu (GeoJSON).
+SOUBOR_AUDITU = "audit_cv.csv"
+SOUBOR_KRAJU = "kraje.geojson"
 
 # Původní hlavička CSV (po odstranění mezer) -> krátký název sloupce v kódu.
 # Překlep "SETKA/A" je přímo v datech, proto ho tu necháváme.
@@ -150,3 +157,77 @@ df = nacti_data()
 pohlavi = ["Všechny"] + sorted(df["pohlavi"].unique())
 vekove_skupiny = ["Všechny"] + sorted(df["vekova_skupina"].unique())
 kraje = ["Všechny"] + sorted(df["kraj"].unique())
+
+
+# Audit CV ------------------------------------------------------------------
+# Data auditu jsou zatím simulovaná (sloupec puvod = SYNTETICKÉ).
+
+SLOUPCE_AUDITU = ["id_cv", "id_firmy", "rok_odeslani", "kraj", "typ_pozice", "generace",
+                  "pohlavi", "reakce", "pohovor", "nabidka", "puvod"]
+
+# Názvy skupin uchazečů tak, jak jsou v papírovém návrhu. V datech auditu je
+# "Generace Z+" profil s praxí a "Generace Z" profil jen s brigádami.
+GENERACE = {"Generace Y": "Gen Y", "Generace Z+": "Gen Z práce", "Generace Z": "Gen Z brigády"}
+PORADI_GENERACI = ["Gen Y", "Gen Z práce", "Gen Z brigády"]
+
+# Kam na mapě napsat číslo kraje (zeměpisná délka, šířka). Středočeský kraj
+# obklopuje Prahu, proto jeho popisek posouváme na jihovýchod od ní.
+POLOHY_POPISKU = {
+    "Hlavní město Praha": (14.47, 50.06), "Středočeský": (14.85, 49.80),
+    "Jihočeský": (14.45, 49.05), "Plzeňský": (13.20, 49.55),
+    "Karlovarský": (12.75, 50.20), "Ústecký": (13.85, 50.55),
+    "Liberecký": (15.00, 50.75), "Královéhradecký": (15.80, 50.40),
+    "Pardubický": (16.20, 49.90), "Kraj Vysočina": (15.60, 49.40),
+    "Jihomoravský": (16.60, 49.10), "Olomoucký": (17.20, 49.80),
+    "Zlínský": (17.65, 49.20), "Moravskoslezský": (18.05, 49.85),
+}
+
+
+def vycisti_audit(surova):
+    """Pravidla čištění auditu. Stejně jako u dotazníku raději skončíme chybou."""
+    chybi = [sloupec for sloupec in SLOUPCE_AUDITU if sloupec not in surova.columns]
+    if chybi:
+        raise ValueError(f"V datech auditu chybí sloupce: {', '.join(chybi)}")
+    audit = surova[SLOUPCE_AUDITU].rename(columns={"rok_odeslani": "rok"})
+    nezname = set(audit["generace"]) - set(GENERACE)
+    if nezname:
+        raise ValueError(f"Neznámá generace v datech auditu: {', '.join(sorted(nezname))}")
+    audit["generace"] = audit["generace"].map(GENERACE)
+    return audit
+
+
+def nacti_audit():
+    return vycisti_audit(pd.read_csv(cesta_k_souboru(SOUBOR_AUDITU), encoding="utf-8"))
+
+
+def nacti_kraje():
+    """GeoJSON s hranicemi krajů; vlastnost kraj má stejné názvy jako audit."""
+    cesta = cesta_k_souboru(SOUBOR_KRAJU)
+    if isinstance(cesta, Path):
+        with open(cesta, encoding="utf-8") as soubor:
+            return json.load(soubor)
+    with urlopen(cesta) as odpoved:
+        return json.load(odpoved)
+
+
+def vyber_audit(rok, kraj, generace, pohlavi, typ_pozice):
+    """Všechny podmínky platí současně. Původní df_audit neměníme."""
+    vyber = df_audit
+    if rok != "Všechny":
+        vyber = vyber.loc[vyber["rok"] == rok]
+    if kraj != "Všechny":
+        vyber = vyber.loc[vyber["kraj"] == kraj]
+    if generace != "Všechny":
+        vyber = vyber.loc[vyber["generace"] == generace]
+    if pohlavi != "Všechny":
+        vyber = vyber.loc[vyber["pohlavi"] == pohlavi]
+    if typ_pozice != "Všechny":
+        vyber = vyber.loc[vyber["typ_pozice"] == typ_pozice]
+    return vyber
+
+
+df_audit = nacti_audit()
+kraje_geojson = nacti_kraje()
+roky_auditu = ["Všechny"] + sorted(df_audit["rok"].unique().tolist())
+kraje_auditu = ["Všechny"] + sorted(df_audit["kraj"].unique())
+typy_pozic = ["Všechny"] + sorted(df_audit["typ_pozice"].unique())
