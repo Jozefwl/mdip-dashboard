@@ -2,13 +2,13 @@
 
 Cíl: výsledky auditní studie (oslovené firmy, odeslaná CV, odezva, pohovory).
 Obsah shora dolů: filtry (Rok, Kraj, Generace, Pohlaví, Typ pozice), tlačítka
-Obnovit a Export, popis výběru, čtyři karty, mapa krajů, grafy reakcí.
+Obnovit a Export, popis výběru, čtyři karty, mapa krajů, grafy reakcí, trychtýř.
 Pravidlo: všechny karty i grafy používají stejný výběr z vyber_audit.
 Stav: data auditu jsou zatím simulovaná (sloupec puvod = SYNTETICKÉ).
 Identifikátory prvků začínají předponou audit-.
 """
 
-from dash import Input, Output, html
+from dash import Input, Output, State, dcc, html
 
 from dashboard import data, grafy, komponenty, styl
 
@@ -26,6 +26,8 @@ def vytvor_layout():
                 komponenty.vytvor_filtr("Typ pozice", "audit-typ-pozice", data.typy_pozic),
                 html.Div([
                     html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                    html.Button("Export", id="audit-export", style=styl.STYL_TLACITKA),
+                    dcc.Download(id="audit-stazeni"),
                 ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
             ], style=styl.STYL_RADKU),
             html.P(id="audit-popis-vyberu", role="status",
@@ -51,6 +53,9 @@ def vytvor_layout():
             komponenty.vytvor_ramecek_grafu("audit-graf-generace"),
             komponenty.vytvor_ramecek_grafu("audit-graf-pozice"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("audit-graf-trychtyre"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
         html.Footer([
             html.P("Data auditu jsou zatím simulovaná. Jeden řádek dat je jedno CV "
                    "odeslané jedné firmě; každá firma dostala šest CV (tři generace, "
@@ -62,14 +67,15 @@ def vytvor_layout():
 
 
 def registruj_callbacky(app):
-    """Propojí filtry auditu se všemi kartami a grafy."""
+    """Propojí filtry auditu se všemi kartami a grafy a tlačítko Export se stažením."""
 
     # Jeden výběr CV, ze kterého vznikne každý graf, karta i popis.
-    # Osm Outputů odpovídá osmi položkám return, pět Inputů parametrům funkce.
+    # Devět Outputů odpovídá devíti položkám return, pět Inputů parametrům funkce.
     @app.callback(
         Output("audit-graf-mapy", "figure"),
         Output("audit-graf-generace", "figure"),
         Output("audit-graf-pozice", "figure"),
+        Output("audit-graf-trychtyre", "figure"),
         Output("audit-kpi-firmy", "children"),
         Output("audit-kpi-cv", "children"),
         Output("audit-kpi-odezva", "children"),
@@ -99,9 +105,27 @@ def registruj_callbacky(app):
             grafy.vytvor_graf_mapy(vyber),             # 1: audit-graf-mapy.figure
             grafy.vytvor_graf_reakci_generace(vyber),  # 2: audit-graf-generace.figure
             grafy.vytvor_graf_reakci_pozice(vyber),    # 3: audit-graf-pozice.figure
-            firmy,                                     # 4: audit-kpi-firmy.children
-            pocet_cv,                                  # 5: audit-kpi-cv.children
-            odezva,                                    # 6: audit-kpi-odezva.children
-            pohovor,                                   # 7: audit-kpi-pohovor.children
-            popis,                                     # 8: audit-popis-vyberu.children
+            grafy.vytvor_graf_trychtyre(vyber),        # 4: audit-graf-trychtyre.figure
+            firmy,                                     # 5: audit-kpi-firmy.children
+            pocet_cv,                                  # 6: audit-kpi-cv.children
+            odezva,                                    # 7: audit-kpi-odezva.children
+            pohovor,                                   # 8: audit-kpi-pohovor.children
+            popis,                                     # 9: audit-popis-vyberu.children
         )
+
+    # Export stáhne vybraná CV ve stejném tvaru jako soubor audit_cv.csv.
+    @app.callback(
+        Output("audit-stazeni", "data"),
+        Input("audit-export", "n_clicks"),
+        State("audit-rok", "value"),
+        State("audit-kraj", "value"),
+        State("audit-generace", "value"),
+        State("audit-pohlavi", "value"),
+        State("audit-typ-pozice", "value"),
+        prevent_initial_call=True,
+    )
+    def exportuj_audit(n_clicks, rok, kraj, generace, pohlavi, typ_pozice):
+        vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
+        tabulka = vyber.rename(columns={"rok": "rok_odeslani"}).to_csv(index=False)
+        # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.
+        return dcc.send_string("\ufeff" + tabulka, "audit_vyber.csv")

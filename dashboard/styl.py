@@ -32,6 +32,7 @@ BARVY_SKALY = {"Velmi negativně": "#b8312f", "Spíše negativně": "#ec8b6b",
 # Záložka Audit nemá roky jako série, má vlastní dvojice barev.
 BARVY_POHLAVI = {"Muž": "#2f6db3", "Žena": "#e08a2e"}
 BARVY_POZICE = {"Administrativní": "#6a4c93", "Manuální": "#c9a227"}
+BARVY_GENERACI = {"Gen Y": "#1c3d6e", "Gen Z práce": "#4f8fc9", "Gen Z brigády": "#9cc8e8"}
 BARVY_MAPY = ["#e3f3fb", "#9fd6f0", "#4fb0e0", "#2273b5", "#163f78"]
 
 # Karty: modrá pro neutrální počty, žlutá a červená pro varovné ukazatele.

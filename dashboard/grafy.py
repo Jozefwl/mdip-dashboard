@@ -9,6 +9,7 @@ Nad každou funkcí je komentář s účelem grafu.
 """
 
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 from dashboard import styl
 from dashboard.data import (MAX_FIREM_V_KRAJI, POLOHY_POPISKU, PORADI_DELKY_HLEDANI,
@@ -400,5 +401,38 @@ def vytvor_graf_reakci_pozice(data):
     fig.update_xaxes(title_text="", side="bottom")
     uprav_graf(fig)
     fig.update_xaxes(showgrid=False)
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+# Účel: kolik CV prošlo jednotlivými kroky náboru, zvlášť pro každou generaci.
+# Kroky jdou po sobě a ubývá jich, proto trychtýř. Tři malé trychtýře vedle sebe
+# jako v papírovém návrhu; přes sebe by se navzájem zakrývaly.
+def vytvor_graf_trychtyre(data):
+    nadpis = "Trychtýř náborového řízení"
+    if data.empty:
+        return prazdny_graf(nadpis)
+    kroky = ["Odeslaná CV", "Reakce na CV", "Pozvání na pohovor", "Nabídka práce"]
+    generace = [g for g in PORADI_GENERACI if g in set(data["generace"])]
+    fig = make_subplots(rows=1, cols=len(generace), shared_yaxes=True,
+                        subplot_titles=generace, horizontal_spacing=0.03)
+    for i, nazev in enumerate(generace, start=1):
+        cast = data.loc[data["generace"] == nazev]
+        pocty = [len(cast), int(cast["reakce"].sum()), int(cast["pohovor"].sum()),
+                 int(cast["nabidka"].sum())]
+        fig.add_trace(go.Funnel(
+            y=kroky, x=pocty, name=nazev, showlegend=False,
+            marker=dict(color=styl.BARVY_GENERACI[nazev]),
+            # První krok je vždy nejširší, popisek se do něj vejde; ostatní vedle.
+            textposition=["inside", "outside", "outside", "outside"],
+            texttemplate="%{value} (%{percentInitial:.0%})",
+            connector=dict(fillcolor=styl.MRIZKA, line=dict(width=0)),
+            hovertemplate=nazev + "<br>%{y}: %{value} CV"
+                          "<br>%{percentInitial:.1%} odeslaných<extra></extra>",
+        ), row=1, col=i)
+    fig.update_layout(title=nadpis)
+    fig.update_yaxes(ticksuffix="  ", title_text="")
+    uprav_graf(fig, vyska=400)
+    fig.update_xaxes(showgrid=False, visible=False)
     fig.update_yaxes(showgrid=False)
     return fig
