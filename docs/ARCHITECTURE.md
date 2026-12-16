@@ -194,9 +194,11 @@ Anti-goals
   because nothing is exported to PDF).
 - Data source: `https://cdn.waldhauser.sk/data/janjonak/` (behind the
   Cloudflare proxy). In the cluster the pod reads the same files directly from
-  `http://cdn-service.cdn.svc.cluster.local/data/janjonak/` (`DATA_URL` in
-  `k8s/deployment.yaml`); `k8s/networkpolicy.yaml` allows that egress, because
-  namespace `apps` denies egress by default.
+  `cdn-service` in namespace `cdn`: the release workflow replaces
+  `https://cdn.waldhauser.sk` in `DATA_URL` (`k8s/deployment.yaml`) with the
+  Actions secret `CDN_URI` (`http://cdn-service.cdn.svc.cluster.local`).
+  `k8s/networkpolicy.yaml` allows that egress, because namespace `apps` denies
+  egress by default.
   - `kvantititativni_vyzkum_data_2025.csv` (400 respondents)
   - `kvantititativni_vyzkum_data_2026.csv` (800 respondents)
   - `audit_cv.csv` (1 350 CVs sent to 225 firms, 2025 and 2026; simulated,

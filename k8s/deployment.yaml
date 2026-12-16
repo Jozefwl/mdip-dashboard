@@ -33,11 +33,12 @@ spec:
           ports:
             - containerPort: 8050
               protocol: TCP
-          # Data are read at startup from the CDN inside the cluster (cdn-service in namespace cdn),
-          # not through the public Cloudflare address. Egress is allowed by networkpolicy.yaml.
+          # Data are read at startup from the CDN. The release workflow replaces
+          # https://cdn.waldhauser.sk with the secret CDN_URI, so in the cluster the pod reads
+          # from cdn-service in namespace cdn, not through Cloudflare (see networkpolicy.yaml).
           env:
             - name: DATA_URL
-              value: http://cdn-service.cdn.svc.cluster.local/data/janjonak/
+              value: https://cdn.waldhauser.sk/data/janjonak/
           # Two gunicorn workers, each holds pandas + plotly + the data (~200 MiB).
           resources:
             requests:
