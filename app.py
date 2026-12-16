@@ -16,6 +16,8 @@ from dashboard import audit, dotaznik, styl
 
 app = Dash(__name__)
 app.title = "Gen Z na trhu práce"
+# Na serveru aplikaci spouští gunicorn (viz Dockerfile), ten potřebuje Flask server.
+server = app.server
 
 # Nadpis má dvě barvy jako v papírovém návrhu.
 NADPIS = html.Header([
