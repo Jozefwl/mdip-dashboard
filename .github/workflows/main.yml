@@ -1,0 +1,50 @@
+name: Build and Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Dashboard version (k8s image tag)"
+        required: true
+
+env:
+  REGISTRY: harbor.waldoserver.top
+  IMAGE: harbor.waldoserver.top/cloud/mdip-dashboard
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: [self-hosted, k8s]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update k8s manifests
+        run: |
+          V=${{ inputs.version }}
+
+          yq -i ".metadata.labels.version = \"$V\"" k8s/deployment.yaml
+          yq -i ".spec.template.metadata.labels.version = \"$V\"" k8s/deployment.yaml
+          yq -i ".spec.template.spec.containers[0].image = \"${{ env.IMAGE }}:$V\"" k8s/deployment.yaml
+
+      - name: Log in to Harbor
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.HARBOR_USERNAME }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      - name: Build and push dashboard
+        run: |
+          docker build --platform linux/amd64 -t ${{ env.IMAGE }}:${{ inputs.version }} -f Dockerfile .
+          docker push ${{ env.IMAGE }}:${{ inputs.version }}
+
+      - name: Commit and push for ArgoCD
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/deployment.yaml
+          git commit -m "GH Actions - Release ${{ inputs.version }}"
+          git push
