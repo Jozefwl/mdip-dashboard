@@ -44,14 +44,14 @@ Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
 
 ## Nasazení
 
-Nasazení je ve větvi `hosting`, `main` zůstává bez něj.
+Nasazení je ve větvi `main`.
 
 - `Dockerfile`: Python 3.12, aplikaci spouští gunicorn na portu 8050
   (`app:server`), data si při startu stáhne z CDN.
 - `k8s/`: manifesty pro Argo CD (namespace `apps`, doména
   `dashboard.waldhauser.sk`, certifikát Let's Encrypt přes traefik).
 - `.github/workflows/main.yaml`: ruční workflow „Build and Deploy“, které
-  sestaví obraz, nahraje ho do Harboru a změní verzi v `k8s/deployment.yaml`;
+  sestaví obraz, nahraje ho do Harboru a změní verzi a CDN uri v `k8s/deployment.yaml`;
   Argo CD změnu nasadí.
 
 První nasazení:
