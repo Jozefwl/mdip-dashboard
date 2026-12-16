@@ -12,7 +12,7 @@ Data nejsou v gitu. Čtou se z CDN, nebo ze složky data/, pokud tam soubory jso
 import json
 import os
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import pandas as pd
 
@@ -25,6 +25,9 @@ SOUBORY_DAT = [
 # Audit CV: jeden řádek = jedno odeslané CV. Hranice krajů pro mapu (GeoJSON).
 SOUBOR_AUDITU = "audit_cv.csv"
 SOUBOR_KRAJU = "kraje.geojson"
+# CDN odmítá výchozí hlavičku Pythonu "Python-urllib/3.12" (vrací 403),
+# proto se představujeme vlastním názvem.
+HLAVICKY = {"User-Agent": "mdip-dashboard/1.0"}
 
 # Původní hlavička CSV (po odstranění mezer) -> krátký název sloupce v kódu.
 # Překlep "SETKA/A" je přímo v datech, proto ho tu necháváme.
@@ -87,11 +90,19 @@ def cesta_k_souboru(nazev):
     return URL_DAT + nazev
 
 
+def nacti_csv(nazev):
+    """Načte CSV z data/ nebo z CDN. Hlavičky posíláme jen při čtení z CDN."""
+    cesta = cesta_k_souboru(nazev)
+    if isinstance(cesta, Path):
+        return pd.read_csv(cesta, encoding="utf-8")
+    return pd.read_csv(cesta, encoding="utf-8", storage_options=HLAVICKY)
+
+
 def nacti_surova_data():
     """Načte oba soubory tak, jak jsou, a spojí je pod sebe. Nic nečistí."""
     casti = []
     for nazev in SOUBORY_DAT:
-        cast = pd.read_csv(cesta_k_souboru(nazev), encoding="utf-8")
+        cast = nacti_csv(nazev)
         # Některé názvy sloupců mají na konci mezeru, například "ROK ŠETŘENÍ ".
         cast.columns = cast.columns.str.strip()
         casti.append(cast)
@@ -197,7 +208,7 @@ def vycisti_audit(surova):
 
 
 def nacti_audit():
-    return vycisti_audit(pd.read_csv(cesta_k_souboru(SOUBOR_AUDITU), encoding="utf-8"))
+    return vycisti_audit(nacti_csv(SOUBOR_AUDITU))
 
 
 def nacti_kraje():
@@ -206,7 +217,7 @@ def nacti_kraje():
     if isinstance(cesta, Path):
         with open(cesta, encoding="utf-8") as soubor:
             return json.load(soubor)
-    with urlopen(cesta) as odpoved:
+    with urlopen(Request(cesta, headers=HLAVICKY)) as odpoved:
         return json.load(odpoved)
 
 
