@@ -12,6 +12,54 @@ ve funkci vycisti_data v dashboard/data.py.
 
 from dashboard import data
 
+
+def nadpis(text):
+    print()
+    print("=" * 70)
+    print(text)
+    print("=" * 70)
+
+
 if __name__ == "__main__":
     surova = data.nacti_surova_data()
-    # Jednotlivé kontroly doplníme zde, každou s nadpisem ve výpisu.
+
+    nadpis("1. Rozměry podle roku šetření")
+    print(surova.groupby("ROK ŠETŘENÍ").size().rename("řádků").to_string())
+    print(f"Sloupců: {surova.shape[1]}, celkem řádků: {surova.shape[0]}")
+
+    nadpis("2. Chybějící hodnoty ve sloupcích (jen nenulové)")
+    chybejici = surova.isna().sum()
+    chybejici = chybejici[chybejici > 0]
+    print(chybejici.to_string() if len(chybejici) else "Žádné chybějící hodnoty.")
+
+    nadpis("3. Sloupce, které v kódu přejmenujeme")
+    nezname = [s for s in surova.columns if s not in data.SLOUPCE]
+    print("Neznámé sloupce:", nezname if nezname else "žádné")
+
+    nadpis("4. Varianty kategoriálních sloupců a jejich četnosti")
+    for sloupec in surova.columns:
+        if sloupec in ("ID RESPONDENTA", "ROK NAROZENÍ", "VĚK V ROCE ŠETŘENÍ"):
+            continue
+        print(f"\n{sloupec}:")
+        print(surova[sloupec].value_counts().to_string())
+
+    nadpis("5. Mezery na začátku nebo konci odpovědí")
+    for sloupec in surova.select_dtypes("object").columns:
+        pocet = (surova[sloupec] != surova[sloupec].str.strip()).sum()
+        if pocet:
+            print(f"{sloupec}: {pocet}")
+    print("Hotovo.")
+
+    nadpis("6. Duplicitní ID respondentů")
+    print(surova["ID RESPONDENTA"].duplicated().sum())
+
+    nadpis("7. Věk = rok šetření − rok narození")
+    rozdil = surova["ROK ŠETŘENÍ"] - surova["ROK NAROZENÍ"] - surova["VĚK V ROCE ŠETŘENÍ"]
+    print(f"Řádků, kde to nesedí: {(rozdil != 0).sum()}")
+
+    nadpis("8. Věková skupina odpovídá roku narození")
+    od = surova["VĚKOVÁ SKUPINA"].str[:4].astype(int)
+    do = surova["VĚKOVÁ SKUPINA"].str[-4:].astype(int)
+    mimo = ~surova["ROK NAROZENÍ"].between(od, do)
+    print(f"Řádků mimo svou skupinu: {mimo.sum()}")
+    print(surova.groupby("VĚKOVÁ SKUPINA")["ROK NAROZENÍ"].agg(["min", "max"]).to_string())

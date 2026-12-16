@@ -1,15 +1,131 @@
-"""Záložka Audit: zatím jen informační text.
+"""Záložka Audit: rozvržení a callbacky.
 
 Cíl: výsledky auditní studie (oslovené firmy, odeslaná CV, odezva, pohovory).
-Stav: data zatím nejsou k dispozici, proto záložka nic nepočítá ani nekreslí.
-Až data budou: vlastní načtení v data.py, grafy v grafy.py a zde
-registruj_callbacky(app) stejně jako u záložky Dotazník.
+Obsah shora dolů: filtry (Rok, Kraj, Generace, Pohlaví, Typ pozice), tlačítka
+Obnovit a Export, popis výběru, čtyři karty, mapa krajů, grafy reakcí, trychtýř.
+Pravidlo: všechny karty i grafy používají stejný výběr z vyber_audit.
+Stav: data auditu jsou zatím simulovaná (sloupec puvod = SYNTETICKÉ).
+Identifikátory prvků začínají předponou audit-.
 """
 
-from dash import html
+from dash import Input, Output, State, dcc, html
+
+from dashboard import data, grafy, komponenty, styl
 
 
 def vytvor_layout():
+    """Obsah záložky. Obnovit je odkaz na /, načtení stránky vrátí filtry."""
     return html.Div([
-        html.P("Data pro auditní studii zatím nejsou k dispozici."),
+        html.Div([
+            html.Div([
+                komponenty.vytvor_filtr("Rok", "audit-rok", data.roky_auditu),
+                komponenty.vytvor_filtr("Kraj", "audit-kraj", data.kraje_auditu),
+                komponenty.vytvor_filtr("Generace", "audit-generace",
+                                        ["Všechny"] + data.PORADI_GENERACI),
+                komponenty.vytvor_filtr("Pohlaví", "audit-pohlavi", ["Všechny", "Muž", "Žena"]),
+                komponenty.vytvor_filtr("Typ pozice", "audit-typ-pozice", data.typy_pozic),
+                html.Div([
+                    html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                    html.Button("Export", id="audit-export", style=styl.STYL_TLACITKA),
+                    dcc.Download(id="audit-stazeni"),
+                ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
+            ], style=styl.STYL_RADKU),
+            html.P(id="audit-popis-vyberu", role="status",
+                   style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
+        ], style={"backgroundColor": "white", "padding": "20px", "borderRadius": "14px",
+                  "marginBottom": "18px", "border": f"2px solid {styl.TMAVA}"}),
+        html.Div([
+            komponenty.vytvor_kartu("Počet firem", "audit-kpi-firmy",
+                                    "Oslovené firmy ve výběru", styl.BARVA_KARTY_NEUTRALNI),
+            komponenty.vytvor_kartu("Odeslaná CV", "audit-kpi-cv",
+                                    "Každá firma dostala šest CV", styl.BARVA_KARTY_VAROVANI),
+            komponenty.vytvor_kartu("Míra odezvy", "audit-kpi-odezva",
+                                    "Podíl CV, na která firma odpověděla",
+                                    styl.BARVA_KARTY_PROBLEM),
+            komponenty.vytvor_kartu("Pozvání na pohovor", "audit-kpi-pohovor",
+                                    "Podíl CV, po kterých přišlo pozvání",
+                                    styl.BARVA_KARTY_NEUTRALNI),
+        ], style=styl.STYL_RADKU),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("audit-graf-mapy"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("audit-graf-generace"),
+            komponenty.vytvor_ramecek_grafu("audit-graf-pozice"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Div([
+            komponenty.vytvor_ramecek_grafu("audit-graf-trychtyre"),
+        ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
+        html.Footer([
+            html.P("Data auditu jsou zatím simulovaná. Jeden řádek dat je jedno CV "
+                   "odeslané jedné firmě; každá firma dostala šest CV (tři generace, "
+                   "muž a žena)."),
+            html.P("Míra odezvy a pozvání na pohovor jsou podíly z odeslaných CV. "
+                   "Pomlčka znamená, že pro prázdný výběr hodnota neexistuje."),
+        ], style={"fontSize": styl.VELIKOST_POZNAMKY, "color": styl.SEDA, "marginTop": "14px"}),
     ])
+
+
+def registruj_callbacky(app):
+    """Propojí filtry auditu se všemi kartami a grafy a tlačítko Export se stažením."""
+
+    # Jeden výběr CV, ze kterého vznikne každý graf, karta i popis.
+    # Devět Outputů odpovídá devíti položkám return, pět Inputů parametrům funkce.
+    @app.callback(
+        Output("audit-graf-mapy", "figure"),
+        Output("audit-graf-generace", "figure"),
+        Output("audit-graf-pozice", "figure"),
+        Output("audit-graf-trychtyre", "figure"),
+        Output("audit-kpi-firmy", "children"),
+        Output("audit-kpi-cv", "children"),
+        Output("audit-kpi-odezva", "children"),
+        Output("audit-kpi-pohovor", "children"),
+        Output("audit-popis-vyberu", "children"),
+        Input("audit-rok", "value"),
+        Input("audit-kraj", "value"),
+        Input("audit-generace", "value"),
+        Input("audit-pohlavi", "value"),
+        Input("audit-typ-pozice", "value"),
+    )
+    def aktualizuj_audit(rok, kraj, generace, pohlavi, typ_pozice):
+        vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
+        firmy = komponenty.format_pocet(vyber["id_firmy"].nunique())
+        pocet_cv = komponenty.format_pocet(len(vyber))
+        # Podíl z nuly odeslaných CV neexistuje, proto pomlčka místo 0 %.
+        if vyber.empty:
+            odezva = "—"
+            pohovor = "—"
+        else:
+            odezva = komponenty.format_procenta(100 * vyber["reakce"].mean())
+            pohovor = komponenty.format_procenta(100 * vyber["pohovor"].mean())
+        popis = (f"Rok: {rok}. Kraj: {kraj}. Generace: {generace}. Pohlaví: {pohlavi}. "
+                 f"Typ pozice: {typ_pozice}. Výběr obsahuje {pocet_cv} CV od {firmy} firem. "
+                 f"Data auditu jsou zatím simulovaná.")
+        return (
+            grafy.vytvor_graf_mapy(vyber),             # 1: audit-graf-mapy.figure
+            grafy.vytvor_graf_reakci_generace(vyber),  # 2: audit-graf-generace.figure
+            grafy.vytvor_graf_reakci_pozice(vyber),    # 3: audit-graf-pozice.figure
+            grafy.vytvor_graf_trychtyre(vyber),        # 4: audit-graf-trychtyre.figure
+            firmy,                                     # 5: audit-kpi-firmy.children
+            pocet_cv,                                  # 6: audit-kpi-cv.children
+            odezva,                                    # 7: audit-kpi-odezva.children
+            pohovor,                                   # 8: audit-kpi-pohovor.children
+            popis,                                     # 9: audit-popis-vyberu.children
+        )
+
+    # Export stáhne vybraná CV ve stejném tvaru jako soubor audit_cv.csv.
+    @app.callback(
+        Output("audit-stazeni", "data"),
+        Input("audit-export", "n_clicks"),
+        State("audit-rok", "value"),
+        State("audit-kraj", "value"),
+        State("audit-generace", "value"),
+        State("audit-pohlavi", "value"),
+        State("audit-typ-pozice", "value"),
+        prevent_initial_call=True,
+    )
+    def exportuj_audit(n_clicks, rok, kraj, generace, pohlavi, typ_pozice):
+        vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
+        tabulka = vyber.rename(columns={"rok": "rok_odeslani"}).to_csv(index=False)
+        # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.
+        return dcc.send_string("\ufeff" + tabulka, "audit_vyber.csv")

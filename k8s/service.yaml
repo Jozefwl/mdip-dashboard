@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mdip-dashboard
+  namespace: apps
+  labels:
+    app: mdip-dashboard
+spec:
+  type: ClusterIP
+  selector:
+    app: mdip-dashboard
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8050
+      protocol: TCP

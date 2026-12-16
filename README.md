@@ -2,9 +2,10 @@
 
 Dashboard týmu 6 pro předmět MDIP Interpretace a prezentace dat (zima 2026).
 Zobrazuje výsledky dotazníkového šetření mezi respondenty generace Z z let
-2025 a 2026. Záložka Audit zatím čeká na data.
+2025 a 2026 a výsledky auditní studie odpovědí firem na CV.
 
-Stav: v repozitáři je zatím jen struktura projektu a návrh architektury.
+Stav: obě záložky jsou hotové. Audit zatím běží nad simulovanými daty, ostrá
+data nahradí soubor `audit_cv.csv` na CDN bez změny kódu.
 
 ## Spuštění
 
@@ -36,8 +37,35 @@ Data nejsou součástí repozitáře. Aplikace je načítá z
 
 - `kvantititativni_vyzkum_data_2025.csv`
 - `kvantititativni_vyzkum_data_2026.csv`
+- `audit_cv.csv` (audit CV, zatím simulovaný)
+- `kraje.geojson` (hranice krajů pro mapu)
 
 Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
+
+## Nasazení
+
+Nasazení je ve větvi `hosting`, `main` zůstává bez něj.
+
+- `Dockerfile`: Python 3.12, aplikaci spouští gunicorn na portu 8050
+  (`app:server`), data si při startu stáhne z CDN.
+- `k8s/`: manifesty pro Argo CD (namespace `apps`, doména
+  `dashboard.waldhauser.sk`, certifikát Let's Encrypt přes traefik).
+- `.github/workflows/main.yaml`: ruční workflow „Build and Deploy“, které
+  sestaví obraz, nahraje ho do Harboru a změní verzi v `k8s/deployment.yaml`;
+  Argo CD změnu nasadí.
+
+První nasazení:
+
+1. DNS záznam `dashboard.waldhauser.sk` musí mířit na cluster.
+2. Jednou `kubectl apply -f k8s/argocd-application.yaml`.
+3. GitHub → Actions → Build and Deploy → větev `hosting`, verze `0.1.0`.
+
+Obraz lze vyzkoušet i místně:
+
+```bash
+docker build -t mdip-dashboard .
+docker run --rm -p 8050:8050 mdip-dashboard
+```
 
 ## Struktura
 
@@ -51,7 +79,24 @@ Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
 | `dashboard/dotaznik.py` | záložka Dotazník |
 | `dashboard/audit.py` | záložka Audit |
 | `pruzkum_dat.py` | průzkum dat s výpisem do konzole |
+| `docs/PRUZKUM_DAT.md` | zjištění z průzkumu dat |
 | `docs/ARCHITECTURE.md` | návrh architektury a pravidla vizualizace |
 | `docs/navrh/` | papírový návrh dashboardu |
 
 Podrobnosti jsou v [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Kontrolní scénáře
+
+Po úpravě kódu spusťte aplikaci a ověřte tyto hodnoty.
+
+| Záložka a filtry | Očekávaný výsledek |
+|---|---|
+| Dotazník, vše Všechny | 1 200 respondentů; negativní vnímání 45,0 %; nedostatek příležitostí 64,8 %; doba hledání 1–3 měsíce |
+| Dotazník, Rok 2025 | 400 respondentů; grafy ukazují jen rok 2025, osy se nezmění |
+| Dotazník, 2025 + Žena + 1997–1999 + Pardubický kraj | prázdný výběr: počet 0, ostatní karty „—“, grafy s vysvětlením |
+| Dotazník, Rok 2025 + Žena, Export | CSV se 191 řádky dat a původními názvy sloupců |
+| Audit, vše Všechny | 225 firem; 1 350 CV; míra odezvy 24,8 %; pozvání na pohovor 15,6 % |
+| Audit, Generace Gen Y | míra odezvy 42,2 % |
+| Audit, trychtýř, vše Všechny | Gen Y 450 → 190 → 110 → 44; Gen Z práce 450 → 35 → 22 → 8; Gen Z brigády 450 → 110 → 79 → 25 |
+| Audit, 2025 + Karlovarský + Administrativní | prázdný výběr: 0 firem, 0 CV, „—“ |
+| Návrat na Všechny nebo Obnovit | znovu celá data, žádné staré hodnoty |

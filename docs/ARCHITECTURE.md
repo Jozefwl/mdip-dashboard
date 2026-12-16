@@ -1,12 +1,13 @@
 # Architecture: Gen Z na trhu práce dashboard
 
-Status: draft, waiting for approval. Date: 2026-11-13.
+Status: implemented on branch `dashboard`. Date: 2026-11-13, updated 2026-12-16.
 
 ## 1. Intent
 
 Team 6 builds a Dash dashboard, "Gen Z na trhu práce", for the MDIP course. It
 shows the results of a questionnaire survey of Gen Z respondents (2025 and 2026)
-and, later, the results of a CV audit study.
+and the results of a CV audit study (simulated data until the real audit
+arrives).
 
 The code has to read like the teacher's examples in `MDIP_public/Dash`
 (`Dash09`, `Dash10`, `Dash12`), because that is what the course teaches and
@@ -79,9 +80,9 @@ Know the data before drawing it
 
 - Every chart states what it is for. All eight charts on the Dotazník sheet
   are **comparisons** of category shares between two survey years, which is
-  why they are grouped bars and why the values are percentages within each
-  year (the 2026 sample is twice the size of 2025, so raw counts would
-  mislead).
+  why the values are percentages within each year (the 2026 sample is twice
+  the size of 2025, so raw counts would mislead). The chart type follows the
+  question type, see the table in `grafy.py` below.
 
 Check after building (for every chart, before it is merged)
 
@@ -158,6 +159,8 @@ Goals
 
 - Two tabs, **Dotazník** and **Audit**, following the hand-drawn sketches.
 - The Dotazník tab works end to end on the two survey CSVs.
+- The Audit tab works end to end on `audit_cv.csv` (simulated for now; the
+  real data replaces the file on the CDN without code changes).
 - Code style identical to the course: Czech names, the same helper function
   names, inline style dicts, a module docstring header, pinned versions.
 - No data files in git. Data is read from the CDN.
@@ -165,13 +168,16 @@ Goals
 
 Non-goals (for now)
 
-- **Audit tab content.** No audit data exists yet. The tab shows a short
-  "data zatím nejsou k dispozici" text. Tracked in a GitHub issue.
 - **Pozice filter** on the Dotazník tab. The CSVs have no such column.
-- **Hosting.** Dockerfile, Harbor push and Argo CD manifests come later on a
-  separate branch, modelled on `Jozefwl/rene-website` (`k8s/` with four plain
-  manifests, namespace `apps`, traefik, `letsencrypt-prod`, manual GitHub
-  Actions release). Nothing for it lives on `main`.
+- **Vliv fotografie v CV** chart on the Audit tab. The audit data has no
+  information about a photo in the CV, so the chart was dropped.
+- **Hosting on `main`.** Dockerfile, Harbor push and Argo CD manifests live
+  on the branch `hosting`, modelled on `Jozefwl/rene-website` (`k8s/` with
+  four plain manifests, namespace `apps`, traefik, `letsencrypt-prod`, manual
+  GitHub Actions release). Domain `dashboard.waldhauser.sk`. The image runs
+  gunicorn (`app:server`, 2 workers) on `python:3.12-slim` as UID 10001 with
+  a read-only root filesystem; gunicorn is installed only in the image, so
+  `requirements.txt` stays identical to the course.
 
 Anti-goals
 
@@ -189,6 +195,10 @@ Anti-goals
 - Data source: `https://cdn.waldhauser.sk/data/janjonak/`
   - `kvantititativni_vyzkum_data_2025.csv` (400 respondents)
   - `kvantititativni_vyzkum_data_2026.csv` (800 respondents)
+  - `audit_cv.csv` (1 350 CVs sent to 225 firms, 2025 and 2026; simulated,
+    column `puvod` = `SYNTETICKÉ`)
+  - `kraje.geojson` (boundaries of the 14 regions for the map, simplified,
+    polygons wound clockwise as Plotly/d3-geo expects)
 - Both files have the same 22 columns. Several header names have trailing
   spaces. All answer columns are categorical text; the eight preference
   columns are `Ano`/`Ne`.
@@ -221,12 +231,13 @@ mdip-dashboard/
 │   ├── data.py            1. data: načtení CSV, čištění, vyber_data, výpočty
 │   ├── styl.py            barvy a slovníky stylů (AKCENT, TMAVA, STYL_KARTY…)
 │   ├── grafy.py           2. grafy: uprav_graf, prazdny_graf, vytvor_graf_…
-│   ├── komponenty.py      3. komponenty: vytvor_kartu, vytvor_filtr
+│   ├── komponenty.py      3. komponenty: vytvor_kartu, vytvor_filtr, formátování
 │   ├── dotaznik.py        záložka Dotazník: layout + registruj_callbacky(app)
-│   └── audit.py           záložka Audit: zatím jen informační text
+│   └── audit.py           záložka Audit: layout + registruj_callbacky(app)
 ├── pruzkum_dat.py         průzkum dat: výpis struktury a kontrol do konzole
 ├── data/                  git-ignored; optional local copies of the CSVs
 ├── docs/ARCHITECTURE.md   this file
+├── docs/PRUZKUM_DAT.md    findings of the data exploration
 ├── docs/navrh/            the team's paper design (the two sketch PDFs)
 ├── CLAUDE.md              rules for AI assistants: style, layering, commands
 ├── README.md              how to install and run
@@ -240,11 +251,14 @@ Imports only point downwards in this list. A module never imports one above it.
 
 1. `app.py` imports the tab modules and `styl`.
 2. `dotaznik.py`, `audit.py` import `data`, `grafy`, `komponenty`, `styl`.
-3. `grafy.py` imports `styl`. It receives already filtered data and returns a
-   Plotly figure. It does not import `dash`.
+3. `grafy.py` imports `styl` and constants and small calculation helpers from
+   `data` (`podily_podle_roku`, `mira_odezvy`, `PORADI_…`, `kraje_geojson`).
+   It receives already filtered data and returns a Plotly figure. It does not
+   import `dash`.
 4. `komponenty.py` imports `styl`. It returns `html`/`dcc` components and
    knows nothing about the data.
-5. `data.py` imports only `pandas`. No Plotly, no Dash.
+5. `data.py` imports only `pandas` and the standard library (`json`,
+   `urllib` for the GeoJSON). No Plotly, no Dash.
 6. `styl.py` imports nothing from the project.
 
 ### `data.py`
@@ -291,19 +305,36 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 - `uprav_graf(fig)` and `prazdny_graf(nadpis)` exactly as in `Dash12`.
 - One `vytvor_graf_…(data)` function per chart. Each returns `prazdny_graf`
   for an empty selection.
-- All eight charts are grouped bars, 2025 against 2026, in percent of that
-  year's respondents in the current selection:
+- Dotazník charts compare 2025 and 2026 in percent of that year's
+  respondents in the current selection. The chart type follows the type of
+  the question (changed from the sketch's grouped bars on 2026-12-16 at
+  Jozef's request, because grouped bars did not fit every question):
 
-| Chart | Column | Orientation |
+| Chart | Column | Type | Why |
+|---|---|---|---|
+| Ovlivňuje věk šanci na přijetí | `vek_ovlivnuje_prijeti` | 100 % stacked bar, row per year | three answers form a whole |
+| Vnímání trhu práce | `vnimani_trhu` | diverging bar, row per year | Likert scale, negative vs positive side |
+| Doba hledání posledního zaměstnání | `delka_hledani` | grouped horizontal bars | ordinal distribution |
+| Počet odmítnutí uchazeče | `pocet_odmitnuti` | grouped columns | ordinal distribution |
+| Praxe u juniorských pracovních pozic | `pozadavek_praxe` | donut per year | three parts of a whole |
+| Dostupnost pracovních příležitostí | `dostupnost_prilezitosti` | diverging bar, row per year | four-point scale without a middle |
+| Stereotypy a předsudky | `stereotyp` | 100 % stacked bar, row per year | yes/no |
+| Preference Gen Z | eight `Ano`/`Ne` columns, share of `Ano` | dot plot, 2025 and 2026 joined by a line | eight items, change between years |
+
+- Audit charts:
+
+| Chart | Type | Value |
 |---|---|---|
-| Ovlivňuje věk šanci na přijetí | `vek_ovlivnuje_prijeti` | vertical |
-| Vnímání trhu práce | `vnimani_trhu` | horizontal |
-| Doba hledání posledního zaměstnání | `delka_hledani` | horizontal |
-| Počet odmítnutí uchazeče | `pocet_odmitnuti` | vertical |
-| Praxe u juniorských pracovních pozic | `pozadavek_praxe` | vertical |
-| Dostupnost pracovních příležitostí | `dostupnost_prilezitosti` | vertical |
-| Stereotypy a předsudky | `stereotyp` | horizontal |
-| Preference Gen Z | the eight `Ano`/`Ne` columns, share of `Ano` | vertical |
+| Oslovené firmy v rámci krajů | choropleth with numbers in regions | firms per region; fixed colour scale 0 – max for the whole audit |
+| Reakce podle generace | grouped columns, series = pohlaví | % of CVs with a reply |
+| Reakce podle typu pozice | heatmap typ pozice × generace | % of CVs with a reply, fixed scale 0–60 % |
+| Trychtýř náborového řízení | three small funnels side by side | counts: sent, reply, interview, offer |
+
+- Colour roles: 2025 light blue and 2026 green wherever years are series
+  (grouped bars, dot plot, donut labels). In stacked, diverging and donut
+  charts the colours are answers (dark = Ano, light = Ne, grey = undecided;
+  red to blue for scales). Audit uses its own pairs for pohlaví, typ pozice
+  and generace, never the year colours.
 
   The data decides the categories. Where the sketch differs (it draws
   "Netýká se mě" under stereotypes, the data has it under praxe), the data
@@ -312,7 +343,9 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 ### `komponenty.py`
 
 - `vytvor_kartu(nazev, id_hodnoty, vysvetleni)` and
-  `vytvor_filtr(nazev, id_prvku, moznosti)` as in `Dash12`.
+  `vytvor_filtr(nazev, id_prvku, moznosti)` as in `Dash12`, plus
+  `vytvor_ramecek_grafu(id_grafu, flex)` and `format_pocet` /
+  `format_procenta` shared by both tabs.
 - `vytvor_kartu` gets one extra argument for the card colour, because the
   sketch uses blue, yellow and red cards.
 
@@ -326,7 +359,7 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
   - One callback: four filter Inputs → eight figures, four cards, the
     selection description. Order of `return` matches the order of `Output`.
   - One callback: Export button → `dcc.Download` with the currently filtered
-    rows as CSV (`dcc.send_data_frame`, original header names, UTF-8 with BOM
+    rows as CSV (`dcc.send_string`, original header names, UTF-8 with BOM
     so Excel opens the Czech characters correctly).
 - **Obnovit** is a link to `/` styled as a button. Reloading the page resets
   every filter. It needs no callback.
@@ -346,9 +379,17 @@ An empty selection shows "—" in the three calculated cards, never 0 %.
 
 ### `audit.py`
 
-- `vytvor_layout()` returns the placeholder text. No callbacks. When the data
-  arrives it gets its own loader in `data.py`, its own chart functions in
-  `grafy.py` and its own `registruj_callbacky(app)`.
+- `vytvor_layout()`: filters (Rok, Kraj, Generace, Pohlaví, Typ pozice), the
+  Obnovit and Export buttons, the selection description, four cards, map,
+  two reaction charts and the funnel.
+- `registruj_callbacky(app)`: one callback for all cards and charts from
+  `vyber_audit(...)`, one for the export of the selected CVs.
+- Cards: Počet firem (distinct `id_firmy`), Odeslaná CV (rows), Míra odezvy
+  (% of CVs with `reakce` = 1), Pozvání na pohovor (% of CVs with
+  `pohovor` = 1). Empty selection: 0, 0, "—", "—".
+- Generations are shown as in the sketch: `Generace Y` → Gen Y,
+  `Generace Z+` (profile with work experience) → Gen Z práce,
+  `Generace Z` (profile with part-time jobs) → Gen Z brigády.
 
 ### `app.py`
 
@@ -364,16 +405,29 @@ Decided by Jozef
 
 - Small package with course conventions (approach A).
 - `@app.callback` everywhere, same format as `MDIP_public`.
-- Audit tab and Pozice filter postponed; Audit tracked in a GitHub issue.
+- Pozice filter postponed (no data). Audit tab built on the simulated audit
+  data now; the real data replaces `audit_cv.csv` on the CDN.
+- Vliv fotografie v CV dropped (no photo information in the data).
+- Chart types changed from the sketch where grouped bars did not fit the
+  question (see `grafy.py`).
+- Map boundaries are hosted on the CDN, not in git.
 - Local only on `main`; hosting later on another branch.
 - Obnovit reloads the page. Export downloads the currently filtered data.
 - Data is not in git; it is hosted on the CDN.
 
 Calls made by Claude, open to correction
 
-- Departures from the sketch: no Pozice filter and an empty Audit tab (no
-  data), chart categories taken from the data, real card values instead of
-  the drawn ones.
+- Departures from the sketch: no Pozice filter, no photo chart, chart types
+  per question, chart categories taken from the data, real card values
+  instead of the drawn ones. The sketch's funnel shows 119 and 69 interviews
+  for Gen Y and Gen Z brigády; the data has 110 and 79, the data wins.
+- Audit reactions are shown in % of sent CVs, not counts, so filters do not
+  produce misleading comparisons; the funnel keeps counts because every
+  generation got the same number of CVs.
+- Tab buttons sit next to the title as in the sketch; the negative margin is
+  on `parent_style` of `dcc.Tabs`, because the tab bar alone gets clipped.
+- Map labels are placed at hand-picked positions (`POLOHY_POPISKU`); the
+  centroid of Středočeský kraj lies inside Praha.
 - The sketch PDFs are copied into `docs/navrh/` and committed.
 - Exploration is a console script (`pruzkum_dat.py`), not a notebook, to stay
   in the course's format; cleaning rules live in one function.
