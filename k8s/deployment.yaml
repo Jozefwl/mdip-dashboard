@@ -5,7 +5,7 @@ metadata:
   namespace: apps
   labels:
     app: mdip-dashboard
-    version: 0.1.1
+    version: 0.1.2
 spec:
   replicas: 1
   selector:
@@ -20,7 +20,7 @@ spec:
     metadata:
       labels:
         app: mdip-dashboard
-        version: 0.1.1
+        version: 0.1.2
     spec:
       nodeSelector:
         power: low
@@ -28,17 +28,17 @@ spec:
         - name: harbor-credentials
       containers:
         - name: mdip-dashboard
-          image: harbor.waldoserver.top/cloud/mdip-dashboard:0.1.1
+          image: harbor.waldoserver.top/cloud/mdip-dashboard:0.1.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8050
               protocol: TCP
           # Data are read at startup from the CDN. The release workflow replaces
-          # https://cdn.waldhauser.sk with the secret CDN_URI, so in the cluster the pod reads
+          # http://cdn-service.cdn.svc.cluster.local with the secret CDN_URI, so in the cluster the pod reads
           # from cdn-service in namespace cdn, not through Cloudflare (see networkpolicy.yaml).
           env:
             - name: DATA_URL
-              value: https://cdn.waldhauser.sk/data/janjonak/
+              value: http://cdn-service.cdn.svc.cluster.local/data/janjonak/
           # Two gunicorn workers, each holds pandas + plotly + the data (~200 MiB).
           resources:
             requests:
