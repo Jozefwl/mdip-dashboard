@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mdip-dashboard
+  namespace: apps
+  labels:
+    app: mdip-dashboard
+    version: 0.1.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mdip-dashboard
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: mdip-dashboard
+        version: 0.1.0
+    spec:
+      nodeSelector:
+        power: low
+      imagePullSecrets:
+        - name: harbor-credentials
+      containers:
+        - name: mdip-dashboard
+          image: harbor.waldoserver.top/cloud/mdip-dashboard:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8050
+              protocol: TCP
+          # Data are read from the CDN at startup; set DATA_URL to use another source.
+          env:
+            - name: DATA_URL
+              value: https://cdn.waldhauser.sk/data/janjonak/
+          # Two gunicorn workers, each holds pandas + plotly + the data (~200 MiB).
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          # Startup downloads the data from the CDN, so the first probes wait longer.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8050
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8050
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      terminationGracePeriodSeconds: 30
