@@ -5,7 +5,7 @@ metadata:
   namespace: apps
   labels:
     app: mdip-dashboard
-    version: 0.1.0
+    version: 0.1.1
 spec:
   replicas: 1
   selector:
@@ -20,7 +20,7 @@ spec:
     metadata:
       labels:
         app: mdip-dashboard
-        version: 0.1.0
+        version: 0.1.1
     spec:
       nodeSelector:
         power: low
@@ -28,12 +28,14 @@ spec:
         - name: harbor-credentials
       containers:
         - name: mdip-dashboard
-          image: harbor.waldoserver.top/cloud/mdip-dashboard:0.1.0
+          image: harbor.waldoserver.top/cloud/mdip-dashboard:0.1.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8050
               protocol: TCP
-          # Data are read from the CDN at startup; set DATA_URL to use another source.
+          # Data are read at startup from the CDN. The release workflow replaces
+          # https://cdn.waldhauser.sk with the secret CDN_URI, so in the cluster the pod reads
+          # from cdn-service in namespace cdn, not through Cloudflare (see networkpolicy.yaml).
           env:
             - name: DATA_URL
               value: https://cdn.waldhauser.sk/data/janjonak/

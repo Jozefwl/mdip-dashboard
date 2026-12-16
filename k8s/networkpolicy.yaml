@@ -1,0 +1,27 @@
+# Namespace apps denies egress by default (allow-dns, allow-egress-to-prometheus select all pods).
+# The dashboard reads its data at startup from cdn-service in namespace cdn, so it may reach
+# the CDN pods (app=cdn) on port 80 and nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-mdip-dashboard-cdn
+  namespace: apps
+  labels:
+    app: mdip-dashboard
+spec:
+  podSelector:
+    matchLabels:
+      app: mdip-dashboard
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cdn
+          podSelector:
+            matchLabels:
+              app: cdn
+      ports:
+        - protocol: TCP
+          port: 80
