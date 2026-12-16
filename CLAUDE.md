@@ -40,7 +40,8 @@ Imports only point downwards:
 3. `dashboard/grafy.py`, `dashboard/komponenty.py`
 4. `dashboard/data.py`, `dashboard/styl.py`
 
-- `data.py` imports only pandas. `grafy.py` does not import `dash`.
+- `data.py` imports only pandas and the standard library. `grafy.py` does not
+  import `dash`; from `data.py` it takes only constants and small helpers.
   `komponenty.py` does not touch data.
 - `df` is loaded once at import and never modified. `vyber_data` returns a
   selection; nothing writes to `df`.
@@ -54,9 +55,13 @@ Imports only point downwards:
 
 ## Visual rules (details in ARCHITECTURE.md)
 
-- 2025 is light blue, 2026 is green, in every chart, in that order.
+- 2025 is light blue, 2026 is green, in that order, wherever years are the
+  series. In stacked, diverging and donut charts colours mean answers, and the
+  year colours are not reused for anything else.
 - Bar axes start at zero. The percentage axis has a fixed range that does not
-  change with filters.
+  change with filters (it widens to 100 % only when a small group would be
+  cut off).
+- The chart type follows the question (table in ARCHITECTURE.md, `grafy.py`).
 - Values are percentages within each survey year, not raw counts.
 - Ordinal answers appear in their logical order (constants `PORADI_…` in
   `data.py`), never alphabetically.
@@ -66,11 +71,14 @@ Imports only point downwards:
 
 ## Scope
 
-- Audit tab: placeholder only until data exists. Do not invent audit data.
-- No Pozice filter (no such column).
+- Audit tab runs on `audit_cv.csv`, simulated for now (`puvod` =
+  `SYNTETICKÉ`) and labelled as such on the page. Do not invent other audit
+  data; the real audit replaces the file on the CDN.
+- No Pozice filter (no such column). No "Vliv fotografie" chart (no data).
 - No Dockerfile, CI or `k8s/` on `main`; hosting is planned on another branch.
 - Data is never committed. `data/` and `*.csv` are git-ignored; the app reads
-  from the CDN (`DATA_URL`) unless local copies exist in `data/`.
+  from the CDN (`DATA_URL`) unless local copies exist in `data/`. Files: the
+  two survey CSVs, `audit_cv.csv`, `kraje.geojson`.
 - Do not copy text or images from the course textbook into the repo. Rules
   derived from it are summarised in our own words in `ARCHITECTURE.md`.
 
@@ -79,4 +87,5 @@ Imports only point downwards:
 - Run: `python app.py`, then http://127.0.0.1:8050 (Python 3.12).
 - Explore data: `python pruzkum_dat.py`.
 - There are no automated tests. Verify changes by running the app and
-  checking numbers against a manual calculation, as the course does.
+  checking numbers against a manual calculation, as the course does; the
+  "Kontrolní scénáře" table in README.md lists the expected values.

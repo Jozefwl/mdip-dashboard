@@ -2,9 +2,11 @@
 
 Cíl: jeden graf, jedna funkce vytvor_graf_..., jedno sdělení.
 Patří sem: uprav_graf, prazdny_graf a funkce vytvor_graf_... pro každý graf.
-Nepatří sem: filtrování dat (data.py) ani komponenty Dash. Modul neimportuje dash.
+Nepatří sem: filtrování dat (data.py) ani komponenty Dash. Modul neimportuje dash;
+z data.py bere jen konstanty a pomocné výpočty (podíly, míra odezvy).
 Pravidla: osa sloupců začíná nulou, rozsah procentní osy se s filtry nemění,
-rok 2025 a 2026 mají vždy stejnou barvu, prázdný výběr vrací prazdny_graf.
+kde jsou roky série, má 2025 a 2026 vždy stejnou barvu, prázdný výběr vrací
+prazdny_graf. Typ grafu volíme podle typu otázky.
 Nad každou funkcí je komentář s účelem grafu.
 """
 
@@ -390,7 +392,8 @@ def vytvor_graf_reakci_pozice(data):
     tabulka = tabulka.reindex(columns=PORADI_GENERACI)
     fig = go.Figure(go.Heatmap(
         z=tabulka.values, x=tabulka.columns, y=tabulka.index,
-        # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu, číslo v buňce je přesné.
+        # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu,
+        # číslo v buňce je ale vždy přesné.
         zmin=0, zmax=60, colorscale=styl.BARVY_MAPY, xgap=4, ygap=4,
         texttemplate="%{z:.0f} %", textfont=dict(size=16),
         colorbar=dict(ticksuffix=" %", thickness=14, len=0.8),

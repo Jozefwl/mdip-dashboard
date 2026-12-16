@@ -118,9 +118,9 @@ def registruj_callbacky(app):
             # Kdo práci zatím nehledal, do doby hledání nepočítáme.
             hledali = vyber.loc[vyber["delka_hledani"] != "Dosud nehledal/a", "delka_hledani"]
             hledani = hledali.mode().iloc[0] if not hledali.empty else "—"
+        celkem = komponenty.format_pocet(len(data.df))
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
-                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {komponenty.format_pocet(len(data.df))} "
-                 f"respondentů.")
+                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů.")
         return (
             grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure
             grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
