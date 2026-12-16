@@ -171,10 +171,13 @@ Non-goals (for now)
 - **Pozice filter** on the Dotazník tab. The CSVs have no such column.
 - **Vliv fotografie v CV** chart on the Audit tab. The audit data has no
   information about a photo in the CV, so the chart was dropped.
-- **Hosting.** Dockerfile, Harbor push and Argo CD manifests come later on a
-  separate branch, modelled on `Jozefwl/rene-website` (`k8s/` with four plain
-  manifests, namespace `apps`, traefik, `letsencrypt-prod`, manual GitHub
-  Actions release). Nothing for it lives on `main`.
+- **Hosting on `main`.** Dockerfile, Harbor push and Argo CD manifests live
+  on the branch `hosting`, modelled on `Jozefwl/rene-website` (`k8s/` with
+  four plain manifests, namespace `apps`, traefik, `letsencrypt-prod`, manual
+  GitHub Actions release). Domain `dashboard.waldhauser.sk`. The image runs
+  gunicorn (`app:server`, 2 workers) on `python:3.12-slim` as UID 10001 with
+  a read-only root filesystem; gunicorn is installed only in the image, so
+  `requirements.txt` stays identical to the course.
 
 Anti-goals
 

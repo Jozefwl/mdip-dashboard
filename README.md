@@ -42,6 +42,31 @@ Data nejsou součástí repozitáře. Aplikace je načítá z
 
 Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
 
+## Nasazení
+
+Nasazení je ve větvi `hosting`, `main` zůstává bez něj.
+
+- `Dockerfile`: Python 3.12, aplikaci spouští gunicorn na portu 8050
+  (`app:server`), data si při startu stáhne z CDN.
+- `k8s/`: manifesty pro Argo CD (namespace `apps`, doména
+  `dashboard.waldhauser.sk`, certifikát Let's Encrypt přes traefik).
+- `.github/workflows/main.yaml`: ruční workflow „Build and Deploy“, které
+  sestaví obraz, nahraje ho do Harboru a změní verzi v `k8s/deployment.yaml`;
+  Argo CD změnu nasadí.
+
+První nasazení:
+
+1. DNS záznam `dashboard.waldhauser.sk` musí mířit na cluster.
+2. Jednou `kubectl apply -f k8s/argocd-application.yaml`.
+3. GitHub → Actions → Build and Deploy → větev `hosting`, verze `0.1.0`.
+
+Obraz lze vyzkoušet i místně:
+
+```bash
+docker build -t mdip-dashboard .
+docker run --rm -p 8050:8050 mdip-dashboard
+```
+
 ## Struktura
 
 | Soubor | Obsah |
