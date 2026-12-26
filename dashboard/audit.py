@@ -13,6 +13,14 @@ from dash import Input, Output, State, dcc, html
 from dashboard import data, grafy, komponenty, styl
 
 
+def podil(vyber, sloupec):
+    """Text s podílem CV, u kterých krok nastal. CV s neznámým výsledkem nepočítáme."""
+    platne = vyber[sloupec].dropna()
+    if platne.empty:
+        return "—"
+    return komponenty.format_procenta(100 * platne.mean())
+
+
 def vytvor_layout():
     """Obsah záložky. Obnovit je odkaz na /, načtení stránky vrátí filtry."""
     return html.Div([
@@ -91,16 +99,15 @@ def registruj_callbacky(app):
         vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
         firmy = komponenty.format_pocet(vyber["id_firmy"].nunique())
         pocet_cv = komponenty.format_pocet(len(vyber))
-        # Podíl z nuly odeslaných CV neexistuje, proto pomlčka místo 0 %.
-        if vyber.empty:
-            odezva = "—"
-            pohovor = "—"
-        else:
-            odezva = komponenty.format_procenta(100 * vyber["reakce"].mean())
-            pohovor = komponenty.format_procenta(100 * vyber["pohovor"].mean())
+        odezva = podil(vyber, "reakce")
+        pohovor = podil(vyber, "pohovor")
         popis = (f"Rok: {rok}. Kraj: {kraj}. Generace: {generace}. Pohlaví: {pohlavi}. "
                  f"Typ pozice: {typ_pozice}. Výběr obsahuje {pocet_cv} CV od {firmy} firem. "
                  f"Data auditu jsou zatím simulovaná.")
+        neuplna_cv = vyber[data.POVINNE_UDAJE].isna().any(axis=1).sum()
+        if neuplna_cv > 0:
+            popis += (f" Neúplná CV: {neuplna_cv}, nepočítáme je tam, "
+                      f"kde jim údaj chybí.")
         return (
             grafy.vytvor_graf_mapy(vyber),             # 1: audit-graf-mapy.figure
             grafy.vytvor_graf_reakci_generace(vyber),  # 2: audit-graf-generace.figure

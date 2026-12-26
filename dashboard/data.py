@@ -123,7 +123,9 @@ def nacti_soubor(nazev):
 
 
 def nacti_csv(nazev):
-    return pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
+    """Načte CSV. Buňku, ve které jsou jen mezery, bereme jako prázdnou."""
+    tabulka = pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
+    return tabulka.replace(r"^\s*$", float("nan"), regex=True)
 
 
 def nacti_surova_data():
@@ -135,6 +137,17 @@ def nacti_surova_data():
         cast.columns = cast.columns.str.strip()
         casti.append(cast)
     return pd.concat(casti, ignore_index=True)
+
+
+def vynech_radky_bez_roku(data):
+    """Vynechá řádky bez platného roku a jejich počet vypíše do konzole."""
+    data["rok"] = pd.to_numeric(data["rok"], errors="coerce")
+    bez_roku = data["rok"].isna().sum()
+    if bez_roku > 0:
+        print(f"Vynechané řádky bez roku: {bez_roku}", file=sys.stderr)
+        data = data.dropna(subset=["rok"]).copy()
+    data["rok"] = data["rok"].astype(int)
+    return data
 
 
 def vycisti_data(surova):
@@ -149,12 +162,7 @@ def vycisti_data(surova):
     # Průzkum (docs/PRUZKUM_DAT.md) nenašel v letech 2025 a 2026 chybějící hodnoty
     # ani překlepy. Pravidla níže proto chrání před chybami v budoucích datech.
     # Respondenta bez roku šetření nelze zařadit do žádné série, proto ho vynecháme.
-    data["rok"] = pd.to_numeric(data["rok"], errors="coerce")
-    bez_roku = data["rok"].isna().sum()
-    if bez_roku > 0:
-        print(f"Vynechaní respondenti bez roku šetření: {bez_roku}", file=sys.stderr)
-        data = data.dropna(subset=["rok"])
-    data["rok"] = data["rok"].astype(int)
+    data = vynech_radky_bez_roku(data)
 
     # Podle těchto sloupců filtrujeme. Respondent bez údaje zůstane v datech
     # a ve filtru ho najdeme pod volbou Neuvedeno.
@@ -231,6 +239,10 @@ kraje = ["Všechny"] + sorted(df["kraj"].unique())
 SLOUPCE_AUDITU = ["id_cv", "id_firmy", "rok_odeslani", "kraj", "typ_pozice", "generace",
                   "pohlavi", "reakce", "pohovor", "nabidka", "puvod"]
 
+# Údaje, bez kterých CV chybí v některém grafu nebo kartě.
+POVINNE_UDAJE = ["id_firmy", "kraj", "typ_pozice", "generace", "pohlavi",
+                 "reakce", "pohovor", "nabidka"]
+
 # Názvy skupin uchazečů tak, jak jsou v papírovém návrhu. V datech auditu je
 # "Generace Z+" profil s praxí a "Generace Z" profil jen s brigádami.
 GENERACE = {"Generace Y": "Gen Y", "Generace Z+": "Gen Z práce", "Generace Z": "Gen Z brigády"}
@@ -255,7 +267,13 @@ def vycisti_audit(surova):
     if chybi:
         raise ValueError(f"V datech auditu chybí sloupce: {', '.join(chybi)}")
     audit = surova[SLOUPCE_AUDITU].rename(columns={"rok_odeslani": "rok"})
-    nezname = set(audit["generace"]) - set(GENERACE)
+    audit = vynech_radky_bez_roku(audit)
+    # Prázdné hodnoty v ostatních sloupcích necháváme. CV zůstane ve výběru, ale
+    # nezapočítá se tam, kde chybějící údaj potřebujeme. Prázdná reakce neznamená,
+    # že firma neodpověděla, proto ji nenahrazujeme nulou.
+    for sloupec in ["reakce", "pohovor", "nabidka"]:
+        audit[sloupec] = pd.to_numeric(audit[sloupec], errors="coerce")
+    nezname = set(audit["generace"].dropna()) - set(GENERACE)
     if nezname:
         raise ValueError(f"Neznámá generace v datech auditu: {', '.join(sorted(nezname))}")
     audit["generace"] = audit["generace"].map(GENERACE)
@@ -288,7 +306,11 @@ def vyber_audit(rok, kraj, generace, pohlavi, typ_pozice):
 
 
 def mira_odezvy(data, sloupce):
-    """Míra odezvy v % (podíl CV s reakcí) pro každou kombinaci sloupců."""
+    """Míra odezvy v % (podíl CV s reakcí) pro každou kombinaci sloupců.
+
+    CV s neznámou reakcí nebo bez údaje v některém ze sloupců nepočítáme.
+    """
+    data = data.dropna(subset=["reakce"])
     souhrn = data.groupby(sloupce, as_index=False).agg(pocet=("reakce", "size"),
                                                        mira=("reakce", "mean"))
     souhrn["mira"] = souhrn["mira"] * 100
@@ -298,8 +320,9 @@ def mira_odezvy(data, sloupce):
 df_audit = nacti_audit()
 kraje_geojson = nacti_kraje()
 roky_auditu = ["Všechny"] + sorted(df_audit["rok"].unique().tolist())
-kraje_auditu = ["Všechny"] + sorted(df_audit["kraj"].unique())
-typy_pozic = ["Všechny"] + sorted(df_audit["typ_pozice"].unique())
+kraje_auditu = ["Všechny"] + sorted(df_audit["kraj"].dropna().unique())
+typy_pozic = ["Všechny"] + sorted(df_audit["typ_pozice"].dropna().unique())
 # Nejvyšší počet firem v jednom kraji za celý audit. Barevná škála mapy
 # se podle něj nastaví jednou a s filtry se nemění.
-MAX_FIREM_V_KRAJI = int(df_audit.groupby("kraj")["id_firmy"].nunique().max())
+firmy_v_krajich = df_audit.groupby("kraj")["id_firmy"].nunique()
+MAX_FIREM_V_KRAJI = int(firmy_v_krajich.reindex(list(POLOHY_POPISKU), fill_value=0).max())

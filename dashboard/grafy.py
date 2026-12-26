@@ -382,9 +382,9 @@ def vytvor_graf_mapy(data):
 # Účel: jak často firmy odpověděly na CV podle generace uchazeče a pohlaví.
 def vytvor_graf_reakci_generace(data):
     nadpis = "Reakce podle generace (% CV s odpovědí)"
-    if data.empty:
-        return prazdny_graf(nadpis)
     miry = mira_odezvy(data, ["generace", "pohlavi"])
+    if miry.empty:
+        return prazdny_graf(nadpis)
     fig = px.bar(miry, x="generace", y="mira", color="pohlavi",
                  title=nadpis, barmode="group", custom_data=["pocet"],
                  category_orders={"generace": PORADI_GENERACI, "pohlavi": ["Muž", "Žena"]},
@@ -402,9 +402,9 @@ def vytvor_graf_reakci_generace(data):
 # u jednotlivých generací. Dvě kategorie naráz, proto tepelná mapa s % v buňkách.
 def vytvor_graf_reakci_pozice(data):
     nadpis = "Reakce podle typu pozice (% CV s odpovědí)"
-    if data.empty:
-        return prazdny_graf(nadpis)
     miry = mira_odezvy(data, ["typ_pozice", "generace"])
+    if miry.empty:
+        return prazdny_graf(nadpis)
     tabulka = miry.pivot(index="typ_pozice", columns="generace", values="mira")
     tabulka = tabulka.reindex(columns=PORADI_GENERACI)
     fig = go.Figure(go.Heatmap(
@@ -430,6 +430,8 @@ def vytvor_graf_reakci_pozice(data):
 # jako v papírovém návrhu; přes sebe by se navzájem zakrývaly.
 def vytvor_graf_trychtyre(data):
     nadpis = "Trychtýř náborového řízení"
+    # Trychtýř potřebuje u každého CV generaci i výsledek všech kroků.
+    data = data.dropna(subset=["generace", "reakce", "pohovor", "nabidka"])
     if data.empty:
         return prazdny_graf(nadpis)
     kroky = ["Odeslaná CV", "Reakce na CV", "Pozvání na pohovor", "Nabídka práce"]
