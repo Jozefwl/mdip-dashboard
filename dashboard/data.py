@@ -11,6 +11,9 @@ Data nejsou v gitu. Čtou se z CDN, nebo ze složky data/, pokud tam soubory jso
 
 import json
 import os
+import sys
+import time
+from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -18,6 +21,7 @@ import pandas as pd
 
 URL_DAT = os.environ.get("DATA_URL", "https://cdn.waldhauser.sk/data/janjonak/")
 SLOZKA_DAT = Path(__file__).resolve().parents[1] / "data"
+# Nový ročník šetření přidáme dalším řádkem. Filtr i grafy si roky vezmou z dat.
 SOUBORY_DAT = [
     "kvantititativni_vyzkum_data_2025.csv",
     "kvantititativni_vyzkum_data_2026.csv",
@@ -28,6 +32,11 @@ SOUBOR_KRAJU = "kraje.geojson"
 # CDN odmítá výchozí hlavičku Pythonu "Python-urllib/3.12" (vrací 403),
 # proto se představujeme vlastním názvem.
 HLAVICKY = {"User-Agent": "mdip-dashboard/1.0"}
+# Krátký výpadek CDN zkusíme přečkat. Všechny pokusy se musí vejít do 60 sekund,
+# po kterých gunicorn neodpovídající proces ukončí (viz Dockerfile).
+POCET_POKUSU = 3
+LIMIT_SEKUND = 10
+PAUZA_SEKUND = 2
 
 # Původní hlavička CSV (po odstranění mezer) -> krátký název sloupce v kódu.
 # Překlep "SETKA/A" je přímo v datech, proto ho tu necháváme.
@@ -56,8 +65,6 @@ SLOUPCE = {
     "JISTOTA ZAMĚSTNÁNÍ": "jistota",
 }
 
-ROKY = [2025, 2026]
-
 # Logické pořadí odpovědí. Grafy je ukazují v tomto pořadí, ne podle abecedy.
 PORADI_VNIMANI = ["Velmi negativně", "Spíše negativně", "Neutrálně",
                   "Spíše pozitivně", "Velmi pozitivně"]
@@ -82,20 +89,41 @@ PREFERENCE = {
 }
 
 
-def cesta_k_souboru(nazev):
-    """Místní kopie ve složce data/ má přednost, jinak čteme z CDN."""
+# Povolené odpovědi ve sloupcích, ze kterých počítáme podíly.
+ODPOVEDI = {
+    "vnimani_trhu": PORADI_VNIMANI,
+    "dostupnost_prilezitosti": PORADI_DOSTUPNOSTI,
+    "delka_hledani": PORADI_DELKY_HLEDANI,
+    "pocet_odmitnuti": PORADI_ODMITNUTI,
+    "vek_ovlivnuje_prijeti": PORADI_VLIVU_VEKU,
+    "stereotyp": PORADI_STEREOTYPU,
+    "pozadavek_praxe": PORADI_PRAXE,
+}
+for sloupec in PREFERENCE:
+    ODPOVEDI[sloupec] = ["Ano", "Ne"]
+
+
+def nacti_soubor(nazev):
+    """Vrátí obsah souboru. Místní kopie ve složce data/ má přednost před CDN."""
     mistni = SLOZKA_DAT / nazev
     if mistni.exists():
-        return mistni
-    return URL_DAT + nazev
+        return mistni.read_bytes()
+    pozadavek = Request(URL_DAT + nazev, headers=HLAVICKY)
+    for pokus in range(1, POCET_POKUSU + 1):
+        try:
+            with urlopen(pozadavek, timeout=LIMIT_SEKUND) as odpoved:
+                return odpoved.read()
+        except OSError as chyba:
+            # OSError zahrnuje nedostupný server, vypršení času i chybu 404 nebo 503.
+            print(f"{nazev}: pokus {pokus} z {POCET_POKUSU} selhal: {chyba}", file=sys.stderr)
+            if pokus < POCET_POKUSU:
+                time.sleep(PAUZA_SEKUND)
+    raise ConnectionError(f"Soubor {nazev} se nepodařilo stáhnout. Zkontrolujte připojení "
+                          f"a adresu DATA_URL, nebo soubor uložte do složky data/.")
 
 
 def nacti_csv(nazev):
-    """Načte CSV z data/ nebo z CDN. Hlavičky posíláme jen při čtení z CDN."""
-    cesta = cesta_k_souboru(nazev)
-    if isinstance(cesta, Path):
-        return pd.read_csv(cesta, encoding="utf-8")
-    return pd.read_csv(cesta, encoding="utf-8", storage_options=HLAVICKY)
+    return pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
 
 
 def nacti_surova_data():
@@ -116,11 +144,33 @@ def vycisti_data(surova):
     chybi = [sloupec for sloupec in SLOUPCE if sloupec not in surova.columns]
     if chybi:
         raise ValueError(f"V datech chybí sloupce: {', '.join(chybi)}")
-    # Průzkum (docs/PRUZKUM_DAT.md) nenašel chybějící hodnoty, duplicity ani
-    # překlepy v odpovědích. Data proto jen přejmenujeme a nic nemažeme.
-    # Odpovědi "Nevím", "Netýká se mě" a "Dosud nehledal/a" jsou skutečné
-    # odpovědi, ne chyby, a zůstávají.
-    return surova.rename(columns=SLOUPCE)[list(SLOUPCE.values())]
+    data = surova.rename(columns=SLOUPCE)[list(SLOUPCE.values())]
+
+    # Průzkum (docs/PRUZKUM_DAT.md) nenašel v letech 2025 a 2026 chybějící hodnoty
+    # ani překlepy. Pravidla níže proto chrání před chybami v budoucích datech.
+    # Respondenta bez roku šetření nelze zařadit do žádné série, proto ho vynecháme.
+    data["rok"] = pd.to_numeric(data["rok"], errors="coerce")
+    bez_roku = data["rok"].isna().sum()
+    if bez_roku > 0:
+        print(f"Vynechaní respondenti bez roku šetření: {bez_roku}", file=sys.stderr)
+        data = data.dropna(subset=["rok"])
+    data["rok"] = data["rok"].astype(int)
+
+    # Podle těchto sloupců filtrujeme. Respondent bez údaje zůstane v datech
+    # a ve filtru ho najdeme pod volbou Neuvedeno.
+    for sloupec in ["pohlavi", "vekova_skupina", "kraj"]:
+        data[sloupec] = data[sloupec].fillna("Neuvedeno")
+
+    # Neznámou odpověď (například překlep) bereme jako chybějící. Do podílů se
+    # nepočítá, takže karty i grafy vycházejí ze stejných platných odpovědí.
+    # "Nevím", "Netýká se mě" a "Dosud nehledal/a" jsou skutečné odpovědi a zůstávají.
+    for sloupec, povolene in ODPOVEDI.items():
+        je_platna = data[sloupec].isin(povolene)
+        nezname = data.loc[~je_platna, sloupec].dropna().unique()
+        if len(nezname) > 0:
+            print(f"Neznámé odpovědi ve sloupci {sloupec}: {list(nezname)}", file=sys.stderr)
+        data[sloupec] = data[sloupec].where(je_platna)
+    return data
 
 
 def nacti_data():
@@ -148,8 +198,11 @@ def podily_podle_roku(data, sloupec, poradi):
     Vrací tabulku se sloupci rok, odpoved, podil. Odpovědi jsou v pořadí
     podle poradi a chybějící odpověď má podíl 0, aby se sloupce neposouvaly.
     Rok je text, aby s ním grafy pracovaly jako s kategorií.
+    Respondenty bez odpovědi do podílů nepočítáme. Když neodpověděl nikdo,
+    vrátí prázdnou tabulku.
     """
-    # normalize="index" dělí počty součtem řádku, tedy počtem respondentů roku.
+    data = data.dropna(subset=[sloupec])
+    # normalize="index" dělí počty součtem řádku, tedy počtem platných odpovědí v roce.
     tabulka = pd.crosstab(data["rok"], data[sloupec], normalize="index") * 100
     tabulka = tabulka.reindex(columns=poradi, fill_value=0)
     tabulka = tabulka.reset_index().melt(id_vars="rok", var_name="odpoved",
@@ -166,6 +219,7 @@ def na_puvodni_hlavicky(data):
 
 
 df = nacti_data()
+roky = ["Všechny"] + sorted(df["rok"].unique().tolist())
 pohlavi = ["Všechny"] + sorted(df["pohlavi"].unique())
 vekove_skupiny = ["Všechny"] + sorted(df["vekova_skupina"].unique())
 kraje = ["Všechny"] + sorted(df["kraj"].unique())
@@ -214,12 +268,7 @@ def nacti_audit():
 
 def nacti_kraje():
     """GeoJSON s hranicemi krajů; vlastnost kraj má stejné názvy jako audit."""
-    cesta = cesta_k_souboru(SOUBOR_KRAJU)
-    if isinstance(cesta, Path):
-        with open(cesta, encoding="utf-8") as soubor:
-            return json.load(soubor)
-    with urlopen(Request(cesta, headers=HLAVICKY)) as odpoved:
-        return json.load(odpoved)
+    return json.loads(nacti_soubor(SOUBOR_KRAJU))
 
 
 def vyber_audit(rok, kraj, generace, pohlavi, typ_pozice):

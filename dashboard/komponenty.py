@@ -48,3 +48,11 @@ def vytvor_ramecek_grafu(id_grafu, flex="1 1 460px"):
     """Bílý rámeček s grafem. Šířku určuje flex, jako u řádků v Dash12."""
     return html.Div(dcc.Graph(id=id_grafu, config={"displaylogo": False}),
                     style={**styl.STYL_RAMECKU, "flex": flex})
+
+
+def vytvor_hlaseni(nadpis, text):
+    """Rámeček se zprávou, který nahradí obsah stránky, když ho nelze zobrazit."""
+    return html.Div([
+        html.H2(nadpis, style={"margin": "0 0 10px"}),
+        html.P(text, style={"margin": "0"}),
+    ], role="alert", style={**styl.STYL_KARTY, "backgroundColor": styl.BARVA_KARTY_VAROVANI})

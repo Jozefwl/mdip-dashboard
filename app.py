@@ -10,9 +10,21 @@ Mapa projektu: 1. data (dashboard/data.py), 2. grafy (dashboard/grafy.py),
 v modulech záložek), 5. server (tento soubor).
 """
 
-from dash import Dash, dcc, html
+import sys
 
-from dashboard import audit, dotaznik, styl
+from dash import Dash, dcc, html
+from flask import request
+
+from dashboard import komponenty, styl
+
+# Moduly záložek při importu načtou data. Když je nelze stáhnout, stránka se přesto
+# spustí a místo záložek ukáže vysvětlení. Podrobnosti patří jen do konzole.
+try:
+    from dashboard import audit, dotaznik
+    data_nactena = True
+except ConnectionError as chyba:
+    print(f"Dashboard běží bez dat. {chyba}", file=sys.stderr)
+    data_nactena = False
 
 app = Dash(__name__)
 app.title = "Gen Z na trhu práce"
@@ -28,11 +40,10 @@ NADPIS = html.Header([
               "letterSpacing": "2px", "lineHeight": "1.1"}),
 ], style={"marginBottom": "6px"})
 
-# Obsah obou záložek je přímo v dcc.Tab. Přepínání nepotřebuje callback.
-# Tlačítka záložek stojí vpravo nahoře vedle nadpisu jako v návrhu.
-app.layout = html.Div([
-    NADPIS,
-    dcc.Tabs(id="zalozky", value="dotaznik", children=[
+if data_nactena:
+    # Obsah obou záložek je přímo v dcc.Tab. Přepínání nepotřebuje callback.
+    # Tlačítka záložek stojí vpravo nahoře vedle nadpisu jako v návrhu.
+    obsah = dcc.Tabs(id="zalozky", value="dotaznik", children=[
         dcc.Tab(label="DOTAZNÍK", value="dotaznik",
                 style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
                 children=dotaznik.vytvor_layout()),
@@ -41,12 +52,27 @@ app.layout = html.Div([
                 children=audit.vytvor_layout()),
     ], style={"width": "300px", "marginLeft": "auto", "marginBottom": "18px"},
        # Záporný okraj musí mít obal záložek; samotná lišta by se v něm ořízla.
-       parent_style={"marginTop": "-52px"}),
-], style=styl.STYL_STRANKY)
+       parent_style={"marginTop": "-52px"})
+else:
+    obsah = komponenty.vytvor_hlaseni(
+        "Data se nepodařilo načíst",
+        "Zdroj dat je teď nedostupný. Zkuste stránku otevřít znovu za několik minut.")
+
+app.layout = html.Div([NADPIS, obsah], style=styl.STYL_STRANKY)
 
 # 4. Callbacky jednotlivých záložek
-dotaznik.registruj_callbacky(app)
-audit.registruj_callbacky(app)
+if data_nactena:
+    dotaznik.registruj_callbacky(app)
+    audit.registruj_callbacky(app)
+else:
+    # Stav 503 řekne Kubernetes, že aplikace není v pořádku. Po několika neúspěšných
+    # kontrolách ji restartuje a data se zkusí načíst znovu.
+    @server.after_request
+    def oznac_vypadek(odpoved):
+        # Skripty stránky musí projít bez chyby, jinak by se hlášení nezobrazilo.
+        if request.path == "/":
+            odpoved.status_code = 503
+        return odpoved
 
 # 5. Spuštění místního serveru; po změně kódu Stop, Run a obnovení stránky.
 if __name__ == "__main__":

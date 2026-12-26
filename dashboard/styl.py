@@ -16,7 +16,9 @@ POZADI = "#f7f9fb"
 
 # Roky šetření mají ve všech grafech stejnou barvu i pořadí.
 # Tyto dvě barvy nepoužíváme nikde jinde, aby se nepletly.
-BARVY_ROKU = {"2025": "#35b6e6", "2026": "#3f9d5c"}
+# Další roky mají barvu připravenou předem, rok mimo seznam bude šedý.
+BARVY_ROKU = {"2025": "#35b6e6", "2026": "#3f9d5c", "2027": "#8a5fb5",
+              "2028": "#d4a017", "2029": "#c2558f"}
 
 # Skládané grafy mají jako série odpovědi, ne roky. Ano je tmavé, Ne světlé,
 # nerozhodné odpovědi šedé, aby šlo o jinou paletu než barvy roků.

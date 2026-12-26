@@ -16,8 +16,14 @@ NEDOSTATEK = ["Spíše ne", "Ne"]
 
 
 def podil(vyber, sloupec, odpovedi):
-    """Podíl respondentů v %, kteří odpověděli jednou z odpovědí."""
-    return 100 * vyber[sloupec].isin(odpovedi).mean()
+    """Text s podílem respondentů, kteří odpověděli jednou z odpovědí.
+
+    Stejně jako v grafech počítáme jen s platnými odpověďmi. Bez nich podíl neexistuje.
+    """
+    platne = vyber[sloupec].dropna()
+    if platne.empty:
+        return "—"
+    return komponenty.format_procenta(100 * platne.isin(odpovedi).mean())
 
 
 def vytvor_layout():
@@ -25,7 +31,7 @@ def vytvor_layout():
     return html.Div([
         html.Div([
             html.Div([
-                komponenty.vytvor_filtr("Rok", "dotaznik-rok", ["Všechny"] + data.ROKY),
+                komponenty.vytvor_filtr("Rok", "dotaznik-rok", data.roky),
                 komponenty.vytvor_filtr("Pohlaví", "dotaznik-pohlavi", data.pohlavi),
                 komponenty.vytvor_filtr("Věková skupina", "dotaznik-vekova-skupina",
                                         data.vekove_skupiny),
@@ -106,24 +112,22 @@ def registruj_callbacky(app):
     def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
         vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
         pocet = komponenty.format_pocet(len(vyber))
-        # Podíl ani nejčastější odpověď z prázdného výběru neexistují.
-        if vyber.empty:
-            negativni = "—"
-            prilezitosti = "—"
+        negativni = podil(vyber, "vnimani_trhu", NEGATIVNI)
+        prilezitosti = podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK)
+        # Kdo práci zatím nehledal nebo neodpověděl, do doby hledání nepočítáme.
+        hledali = vyber["delka_hledani"].dropna()
+        hledali = hledali.loc[hledali != "Dosud nehledal/a"]
+        if hledali.empty:
             hledani = "—"
         else:
-            negativni = komponenty.format_procenta(podil(vyber, "vnimani_trhu", NEGATIVNI))
-            prilezitosti = komponenty.format_procenta(
-                podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK))
-            # Kdo práci zatím nehledal, do doby hledání nepočítáme.
-            hledali = vyber.loc[vyber["delka_hledani"] != "Dosud nehledal/a", "delka_hledani"]
-            if hledali.empty:
-                hledani = "—"
-            else:
-                hledani = hledali.mode().iloc[0]
+            hledani = hledali.mode().iloc[0]
         celkem = komponenty.format_pocet(len(data.df))
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
                  f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů.")
+        chybi_odpovedi = vyber[list(data.ODPOVEDI)].isna().sum().sum()
+        if chybi_odpovedi > 0:
+            popis += (f" Chybějící nebo neznámé odpovědi: {chybi_odpovedi}, "
+                      f"do podílů je nepočítáme.")
         return (
             grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure
             grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
