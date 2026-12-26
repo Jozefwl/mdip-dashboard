@@ -358,7 +358,7 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 ### `dotaznik.py`
 
 - `vytvor_layout()`: filters (Rok, Pohlaví, Věková skupina, Kraj, all
-  defaulting to "Všechny"), the Obnovit and Export buttons, the selection
+  defaulting to "Všechny"), the Resetovat filtry and Export buttons, the selection
   description, four cards, eight charts.
 - `registruj_callbacky(app)`: defines the callbacks inside with
   `@app.callback`, so the decorator reads as in the course.
@@ -367,7 +367,7 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
   - One callback: Export button → `dcc.Download` with the currently filtered
     rows as CSV (`dcc.send_string`, original header names, UTF-8 with BOM
     so Excel opens the Czech characters correctly).
-- **Obnovit** is a link to `/` styled as a button. Reloading the page resets
+- **Resetovat filtry** is a link to `/` styled as a button. Reloading the page resets
   every filter. It needs no callback.
 - Component ids are prefixed with the tab name (`dotaznik-rok`,
   `dotaznik-graf-vnimani`) so the Audit tab can reuse filter names later.
@@ -386,7 +386,7 @@ An empty selection shows "—" in the three calculated cards, never 0 %.
 ### `audit.py`
 
 - `vytvor_layout()`: filters (Rok, Kraj, Generace, Pohlaví, Typ pozice), the
-  Obnovit and Export buttons, the selection description, four cards, map,
+  Resetovat filtry and Export buttons, the selection description, four cards, map,
   two reaction charts and the funnel.
 - `registruj_callbacky(app)`: one callback for all cards and charts from
   `vyber_audit(...)`, one for the export of the selected CVs.
@@ -417,8 +417,12 @@ Decided by Jozef
 - Chart types changed from the sketch where grouped bars did not fit the
   question (see `grafy.py`).
 - Map boundaries are hosted on the CDN, not in git.
+- Teammate feedback, 2026-12-26: diverging charts show minus values left of
+  zero, a thick unbroken centre line and the share inside each segment (hidden
+  when it does not fit). Selections under 30 respondents in a year (or 30 CVs)
+  show a small-sample warning. `dcc.Loading` covers charts while they update.
 - Local only on `main`; hosting later on another branch.
-- Obnovit reloads the page. Export downloads the currently filtered data.
+- Resetovat filtry reloads the page. Export downloads the currently filtered data.
 - Data is not in git; it is hosted on the CDN.
 
 Calls made by Claude, open to correction

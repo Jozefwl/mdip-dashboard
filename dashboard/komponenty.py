@@ -9,6 +9,9 @@ from dash import dcc, html
 
 from dashboard import styl
 
+# Pod touto hranicí jeden člověk změní podíl o více než 3 procentní body.
+MALY_VZOREK = 30
+
 
 def format_pocet(hodnota):
     """Celé číslo s mezerou mezi tisíci: 1 200."""
@@ -46,8 +49,20 @@ def vytvor_filtr(nazev, id_prvku, moznosti):
 
 def vytvor_ramecek_grafu(id_grafu, flex="1 1 460px"):
     """Bílý rámeček s grafem. Šířku určuje flex, jako u řádků v Dash12."""
-    return html.Div(dcc.Graph(id=id_grafu, config={"displaylogo": False}),
+    # dcc.Loading ukáže točící se kolečko, dokud callback nevrátí nový graf.
+    # Krátké čekání (delay_show v milisekundách) přeskočí, aby stránka neblikala.
+    # Lištu nástrojů Plotly nezobrazujeme, na mobilu zakrývala nadpis grafu.
+    graf = dcc.Graph(id=id_grafu, config={"displayModeBar": False})
+    return html.Div(dcc.Loading(graf, color=styl.MODRA, delay_show=200),
                     style={**styl.STYL_RAMECKU, "flex": flex})
+
+
+def upozorni_na_vzorek(pocet, koho):
+    """Text upozornění pro malý výběr. Pro dostatečný nebo prázdný výběr je prázdný."""
+    if pocet == 0 or pocet >= MALY_VZOREK:
+        return ""
+    return (f"Pozor, malý vzorek: jen {pocet} {koho}. "
+            f"Výsledky mají omezenou vypovídací hodnotu.")
 
 
 def vytvor_hlaseni(nadpis, text):

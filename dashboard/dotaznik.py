@@ -1,7 +1,7 @@
 """Záložka Dotazník: rozvržení a callbacky.
 
 Cíl: výsledky dotazníkového šetření 2025 a 2026 podle papírového návrhu.
-Obsah shora dolů: filtry (Rok, Pohlaví, Věková skupina, Kraj), tlačítka Obnovit
+Obsah shora dolů: filtry (Rok, Pohlaví, Věková skupina, Kraj), tlačítka Resetovat filtry
 a Export, popis výběru, čtyři karty, osm grafů.
 Pravidlo: všechny karty i grafy používají stejný výběr z vyber_data.
 Identifikátory prvků začínají předponou dotaznik-.
@@ -27,7 +27,7 @@ def podil(vyber, sloupec, odpovedi):
 
 
 def vytvor_layout():
-    """Obsah záložky. Obnovit je odkaz na /, načtení stránky vrátí filtry."""
+    """Obsah záložky. Resetovat filtry je odkaz na /, načtení stránky vrátí filtry."""
     return html.Div([
         html.Div([
             html.Div([
@@ -37,13 +37,14 @@ def vytvor_layout():
                                         data.vekove_skupiny),
                 komponenty.vytvor_filtr("Kraj", "dotaznik-kraj", data.kraje),
                 html.Div([
-                    html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                    html.A("↻ Resetovat filtry", href="/", style=styl.STYL_TLACITKA),
                     html.Button("Export", id="dotaznik-export", style=styl.STYL_TLACITKA),
                     dcc.Download(id="dotaznik-stazeni"),
                 ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
             ], style=styl.STYL_RADKU),
             html.P(id="dotaznik-popis-vyberu", role="status",
                    style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
+            html.P(id="dotaznik-upozorneni", role="status", style=styl.STYL_UPOZORNENI),
         ], style={"backgroundColor": "white", "padding": "20px", "borderRadius": "14px",
                   "marginBottom": "18px", "border": f"2px solid {styl.TMAVA}"}),
         html.Div([
@@ -80,6 +81,9 @@ def vytvor_layout():
         html.Footer([
             html.P("Grafy ukazují podíl respondentů v % v rámci každého roku šetření. "
                    "Vzorek 2026 je dvakrát větší než 2025, proto neporovnáváme počty."),
+            html.P("Ve vnímání trhu a dostupnosti příležitostí jsou negativní odpovědi vlevo "
+                   "od nuly a pozitivní vpravo. Neutrální odpovědi jsou rozdělené napůl "
+                   "na obě strany, jejich číslo je celý podíl."),
             html.P("Pomlčka v kartě znamená, že pro prázdný výběr hodnota neexistuje."),
         ], style={"fontSize": styl.VELIKOST_POZNAMKY, "color": styl.SEDA, "marginTop": "14px"}),
     ])
@@ -89,7 +93,7 @@ def registruj_callbacky(app):
     """Propojí filtry se všemi kartami a grafy a tlačítko Export se stažením."""
 
     # Jeden výběr dat, ze kterého vznikne každý graf, karta i popis.
-    # Třináct Outputů odpovídá třinácti položkám return, čtyři Inputy parametrům funkce.
+    # Čtrnáct Outputů odpovídá čtrnácti položkám return, čtyři Inputy parametrům funkce.
     @app.callback(
         Output("dotaznik-graf-vlivu-veku", "figure"),
         Output("dotaznik-graf-vnimani", "figure"),
@@ -104,6 +108,7 @@ def registruj_callbacky(app):
         Output("dotaznik-kpi-prilezitosti", "children"),
         Output("dotaznik-kpi-hledani", "children"),
         Output("dotaznik-popis-vyberu", "children"),
+        Output("dotaznik-upozorneni", "children"),
         Input("dotaznik-rok", "value"),
         Input("dotaznik-pohlavi", "value"),
         Input("dotaznik-vekova-skupina", "value"),
@@ -128,6 +133,11 @@ def registruj_callbacky(app):
         if chybi_odpovedi > 0:
             popis += (f" Chybějící nebo neznámé odpovědi: {chybi_odpovedi}, "
                       f"do podílů je nepočítáme.")
+        # Podíly počítáme v rámci roku, proto rozhoduje rok s nejméně respondenty.
+        nejmensi_rok = 0
+        if not vyber.empty:
+            nejmensi_rok = vyber.groupby("rok").size().min()
+        upozorneni = komponenty.upozorni_na_vzorek(nejmensi_rok, "respondentů v jednom roce")
         return (
             grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure
             grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
@@ -142,6 +152,7 @@ def registruj_callbacky(app):
             prilezitosti,                            # 11: dotaznik-kpi-prilezitosti.children
             hledani,                                 # 12: dotaznik-kpi-hledani.children
             popis,                                   # 13: dotaznik-popis-vyberu.children
+            upozorneni,                              # 14: dotaznik-upozorneni.children
         )
 
     # Export stáhne přesně ty řádky, ze kterých jsou spočítané karty a grafy.

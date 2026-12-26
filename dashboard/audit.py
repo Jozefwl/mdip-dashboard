@@ -2,7 +2,7 @@
 
 Cíl: výsledky auditní studie (oslovené firmy, odeslaná CV, odezva, pohovory).
 Obsah shora dolů: filtry (Rok, Kraj, Generace, Pohlaví, Typ pozice), tlačítka
-Obnovit a Export, popis výběru, čtyři karty, mapa krajů, grafy reakcí, trychtýř.
+Resetovat filtry a Export, popis výběru, čtyři karty, mapa krajů, grafy reakcí, trychtýř.
 Pravidlo: všechny karty i grafy používají stejný výběr z vyber_audit.
 Stav: data auditu jsou zatím simulovaná (sloupec puvod = SYNTETICKÉ).
 Identifikátory prvků začínají předponou audit-.
@@ -22,7 +22,7 @@ def podil(vyber, sloupec):
 
 
 def vytvor_layout():
-    """Obsah záložky. Obnovit je odkaz na /, načtení stránky vrátí filtry."""
+    """Obsah záložky. Resetovat filtry je odkaz na /, načtení stránky vrátí filtry."""
     return html.Div([
         html.Div([
             html.Div([
@@ -33,13 +33,14 @@ def vytvor_layout():
                 komponenty.vytvor_filtr("Pohlaví", "audit-pohlavi", ["Všechny", "Muž", "Žena"]),
                 komponenty.vytvor_filtr("Typ pozice", "audit-typ-pozice", data.typy_pozic),
                 html.Div([
-                    html.A("↻ Obnovit", href="/", style=styl.STYL_TLACITKA),
+                    html.A("↻ Resetovat filtry", href="/", style=styl.STYL_TLACITKA),
                     html.Button("Export", id="audit-export", style=styl.STYL_TLACITKA),
                     dcc.Download(id="audit-stazeni"),
                 ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
             ], style=styl.STYL_RADKU),
             html.P(id="audit-popis-vyberu", role="status",
                    style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
+            html.P(id="audit-upozorneni", role="status", style=styl.STYL_UPOZORNENI),
         ], style={"backgroundColor": "white", "padding": "20px", "borderRadius": "14px",
                   "marginBottom": "18px", "border": f"2px solid {styl.TMAVA}"}),
         html.Div([
@@ -78,7 +79,7 @@ def registruj_callbacky(app):
     """Propojí filtry auditu se všemi kartami a grafy a tlačítko Export se stažením."""
 
     # Jeden výběr CV, ze kterého vznikne každý graf, karta i popis.
-    # Devět Outputů odpovídá devíti položkám return, pět Inputů parametrům funkce.
+    # Deset Outputů odpovídá deseti položkám return, pět Inputů parametrům funkce.
     @app.callback(
         Output("audit-graf-mapy", "figure"),
         Output("audit-graf-generace", "figure"),
@@ -89,6 +90,7 @@ def registruj_callbacky(app):
         Output("audit-kpi-odezva", "children"),
         Output("audit-kpi-pohovor", "children"),
         Output("audit-popis-vyberu", "children"),
+        Output("audit-upozorneni", "children"),
         Input("audit-rok", "value"),
         Input("audit-kraj", "value"),
         Input("audit-generace", "value"),
@@ -108,6 +110,7 @@ def registruj_callbacky(app):
         if neuplna_cv > 0:
             popis += (f" Neúplná CV: {neuplna_cv}, nepočítáme je tam, "
                       f"kde jim údaj chybí.")
+        upozorneni = komponenty.upozorni_na_vzorek(len(vyber), "CV")
         return (
             grafy.vytvor_graf_mapy(vyber),             # 1: audit-graf-mapy.figure
             grafy.vytvor_graf_reakci_generace(vyber),  # 2: audit-graf-generace.figure
@@ -118,6 +121,7 @@ def registruj_callbacky(app):
             odezva,                                    # 7: audit-kpi-odezva.children
             pohovor,                                   # 8: audit-kpi-pohovor.children
             popis,                                     # 9: audit-popis-vyberu.children
+            upozorneni,                                # 10: audit-upozorneni.children
         )
 
     # Export stáhne vybraná CV ve stejném tvaru jako soubor audit_cv.csv.

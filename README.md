@@ -99,4 +99,4 @@ Po úpravě kódu spusťte aplikaci a ověřte tyto hodnoty.
 | Audit, Generace Gen Y | míra odezvy 42,2 % |
 | Audit, trychtýř, vše Všechny | Gen Y 450 → 190 → 110 → 44; Gen Z práce 450 → 35 → 22 → 8; Gen Z brigády 450 → 110 → 79 → 25 |
 | Audit, 2025 + Karlovarský + Administrativní | prázdný výběr: 0 firem, 0 CV, „—“ |
-| Návrat na Všechny nebo Obnovit | znovu celá data, žádné staré hodnoty |
+| Návrat na Všechny nebo Resetovat filtry | znovu celá data, žádné staré hodnoty |

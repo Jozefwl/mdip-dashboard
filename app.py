@@ -43,7 +43,8 @@ NADPIS = html.Header([
 if data_nactena:
     # Obsah obou záložek je přímo v dcc.Tab. Přepínání nepotřebuje callback.
     # Tlačítka záložek stojí vpravo nahoře vedle nadpisu jako v návrhu.
-    obsah = dcc.Tabs(id="zalozky", value="dotaznik", children=[
+    # mobile_breakpoint=0 je nechá vedle sebe i na mobilu.
+    obsah = dcc.Tabs(id="zalozky", value="dotaznik", mobile_breakpoint=0, children=[
         dcc.Tab(label="DOTAZNÍK", value="dotaznik",
                 style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
                 children=dotaznik.vytvor_layout()),
@@ -52,7 +53,7 @@ if data_nactena:
                 children=audit.vytvor_layout()),
     ], style={"width": "300px", "marginLeft": "auto", "marginBottom": "18px"},
        # Záporný okraj musí mít obal záložek; samotná lišta by se v něm ořízla.
-       parent_style={"marginTop": "-52px"})
+       parent_style={"marginTop": styl.POSUN_ZALOZEK})
 else:
     obsah = komponenty.vytvor_hlaseni(
         "Data se nepodařilo načíst",

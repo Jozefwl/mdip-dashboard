@@ -44,7 +44,8 @@ BARVA_KARTY_PROBLEM = "#f0554f"
 
 # Hierarchie textu: nadpis, hodnota karty, nadpis grafu, popisky, poznámky.
 PISMO = "Arial, sans-serif"
-VELIKOST_NADPISU = "46px"
+# clamp(nejméně, podle šířky okna, nejvíce): na mobilu se nadpis sám zmenší.
+VELIKOST_NADPISU = "clamp(28px, 8vw, 46px)"
 VELIKOST_HODNOTY = "34px"
 VELIKOST_NADPISU_GRAFU = 17
 VELIKOST_TEXTU = 13
@@ -69,4 +70,9 @@ STYL_ZALOZKY = {"border": f"2px solid {TMAVA}", "borderRadius": "20px",
 STYL_VYBRANE_ZALOZKY = {**STYL_ZALOZKY, "backgroundColor": TMAVA, "color": "white"}
 STYL_STRANKY = {"fontFamily": PISMO, "color": TMAVA,
                 "backgroundColor": POZADI, "maxWidth": "1280px",
-                "margin": "0 auto", "padding": "24px"}
+                "margin": "0 auto", "padding": "clamp(10px, 3vw, 24px)"}
+# Na širokém okně posune záložky nahoru vedle nadpisu. V okně užším než 980 px
+# by nadpis překryly, proto tam posun není (výraz vyjde 0) a záložky jsou pod ním.
+POSUN_ZALOZEK = "clamp(-52px, calc((980px - 100vw) * 100), 0px)"
+STYL_UPOZORNENI = {"fontSize": "14px", "fontWeight": "700", "color": "#b8312f",
+                   "margin": "8px 0 0"}
