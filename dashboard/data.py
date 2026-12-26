@@ -147,15 +147,16 @@ def podily_podle_roku(data, sloupec, poradi):
 
     Vrací tabulku se sloupci rok, odpoved, podil. Odpovědi jsou v pořadí
     podle poradi a chybějící odpověď má podíl 0, aby se sloupce neposouvaly.
+    Rok je text, aby s ním grafy pracovaly jako s kategorií.
     """
-    if data.empty:
-        return pd.DataFrame(columns=["rok", "odpoved", "podil"])
     # normalize="index" dělí počty součtem řádku, tedy počtem respondentů roku.
     tabulka = pd.crosstab(data["rok"], data[sloupec], normalize="index") * 100
     tabulka = tabulka.reindex(columns=poradi, fill_value=0)
     tabulka = tabulka.reset_index().melt(id_vars="rok", var_name="odpoved",
                                          value_name="podil")
-    return tabulka.sort_values(["rok"], kind="stable").reset_index(drop=True)
+    tabulka["rok"] = tabulka["rok"].astype(str)
+    # Stabilní řazení zachová pořadí odpovědí uvnitř každého roku.
+    return tabulka.sort_values("rok", kind="stable")
 
 
 def na_puvodni_hlavicky(data):
@@ -170,7 +171,7 @@ vekove_skupiny = ["Všechny"] + sorted(df["vekova_skupina"].unique())
 kraje = ["Všechny"] + sorted(df["kraj"].unique())
 
 
-# Audit CV ------------------------------------------------------------------
+# Audit CV
 # Data auditu jsou zatím simulovaná (sloupec puvod = SYNTETICKÉ).
 
 SLOUPCE_AUDITU = ["id_cv", "id_firmy", "rok_odeslani", "kraj", "typ_pozice", "generace",

@@ -117,7 +117,10 @@ def registruj_callbacky(app):
                 podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK))
             # Kdo práci zatím nehledal, do doby hledání nepočítáme.
             hledali = vyber.loc[vyber["delka_hledani"] != "Dosud nehledal/a", "delka_hledani"]
-            hledani = hledali.mode().iloc[0] if not hledali.empty else "—"
+            if hledali.empty:
+                hledani = "—"
+            else:
+                hledani = hledali.mode().iloc[0]
         celkem = komponenty.format_pocet(len(data.df))
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
                  f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů.")

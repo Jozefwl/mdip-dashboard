@@ -30,11 +30,17 @@ if __name__ == "__main__":
     nadpis("2. Chybějící hodnoty ve sloupcích (jen nenulové)")
     chybejici = surova.isna().sum()
     chybejici = chybejici[chybejici > 0]
-    print(chybejici.to_string() if len(chybejici) else "Žádné chybějící hodnoty.")
+    if chybejici.empty:
+        print("Žádné chybějící hodnoty.")
+    else:
+        print(chybejici.to_string())
 
     nadpis("3. Sloupce, které v kódu přejmenujeme")
     nezname = [s for s in surova.columns if s not in data.SLOUPCE]
-    print("Neznámé sloupce:", nezname if nezname else "žádné")
+    if nezname:
+        print("Neznámé sloupce:", nezname)
+    else:
+        print("Neznámé sloupce: žádné")
 
     nadpis("4. Varianty kategoriálních sloupců a jejich četnosti")
     for sloupec in surova.columns:
