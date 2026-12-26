@@ -1,0 +1,68 @@
+# TODO: čo treba dorobiť pred odovzdaním
+
+Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
+
+## 1. Rozhodnúť a zistiť
+
+- [ ] Zistiť, koľko z 1 200 odpovedí dotazníka je skutočných a koľko syntetických: `[počet]`
+- [ ] Doplniť citáciu bakalárskej práce Jana Jonáka: `[názov, škola, rok]`
+- [ ] Overiť, že autor s použitím dát súhlasí
+- [ ] Rozhodnúť, či audit zostane simulovaný, alebo sa nahradí skutočnými dátami
+- [ ] Overiť v indexe termín a miesta odovzdania: `[dátum]`
+- [ ] Spýtať sa učiteľa, či môže byť kód vo viacerých súboroch
+
+## 2. Dashboard a kód
+
+- [x] Viac typov grafov, filtre, export
+- [x] Ošetrenie nových rokov, prázdnych hodnôt, neznámych odpovedí v dotazníku a výpadku CDN
+- [ ] Označiť na záložke Dotazník, že dáta sú čiastočne syntetické
+- [ ] Skontrolovať legendu grafu „Vnímání trhu práce“ pri šírke okna 1280 px (na jednej snímke prekryla popisky osi)
+- [ ] Doplniť docstringy funkciám, ktoré ich nemajú (účel, parametre, návratová hodnota)
+- [ ] Napísať do kódu, prečo používame Plotly a Dash
+- [ ] Doplniť nové pravidlá čistenia dát do `docs/ARCHITECTURE.md` a `docs/PRUZKUM_DAT.md`
+
+## 3. Používateľské testovanie
+
+- [ ] Nájsť 2 až 3 ľudí mimo tímu
+- [ ] Dať im úlohy: nájsť podiel negatívneho vnímania, zobraziť ženy z roku 2025, nájsť skupinu s najvyššou odozvou firiem, vrátiť filtre späť
+- [ ] Zapísať, kde zaváhali a čo povedali
+- [ ] Zapracovať pripomienky
+
+## 4. Snímky obrazovky (PNG alebo JPG)
+
+Fotiť až po dokončení časti 2. Každá snímka potrebuje popis, interpretáciu a využitie pre cieľovú skupinu.
+
+- [ ] Celá záložka Dotazník a celá záložka Audit
+- [ ] Detail každého z 12 grafov
+- [ ] Detail filtrov, kariet a tlačidiel
+- [ ] Stav pred použitím filtra a po ňom
+- [ ] Hodnota pri prejdení myšou
+- [ ] Prázdny výber a hlásenie o výpadku dát
+
+## 5. Dokumentácia ku kódu (PDF)
+
+- [ ] Obsah s číslami strán
+- [ ] Úvod: účel aplikácie, typy grafov, interaktívne prvky
+- [ ] Každá funkcia: názov, umiestnenie, účel, parametre s typmi, návratová hodnota
+- [ ] Príklady použitia s reálnymi dátami
+- [ ] Závislosti s verziami, inštalácia a spustenie krok za krokom
+
+## 6. Prezentácia (PDF alebo PPTX, aspoň 10 slidov)
+
+- [ ] Úvod: výber a zdroj dát, cieľová skupina, typ dashboardu (analytický) a zdôvodnenie
+- [ ] Každý graf: typ, prečo sme ho zvolili, aké dáta ukazuje, čím prispieva
+- [ ] Každý interaktívny prvok: funkcia, umiestnenie, vplyv na grafy
+- [ ] Správanie grafov pri interakcii a používateľská prívetivosť
+- [ ] Testovanie: postup, nájdené chyby a ich opravy, spätná väzba používateľov
+- [ ] Nečakané situácie: aktualizácia dát (treba reštart), chýbajúce a extrémne hodnoty, chybové hlásenia
+- [ ] Verzia pre kontrolu kódu: `prezentace_kod.pdf`
+- [ ] Verzia pre grafickú kontrolu: `prezentace_grafika.pdf`
+
+## 7. Odovzdanie
+
+Všetky štyri výstupy sa odovzdávajú dvakrát, lebo ich hodnotia rôzni učitelia.
+
+- [ ] Verzia pre kontrolu kódu: prezentácia, snímky, kód, dokumentácia
+- [ ] Verzia pre grafickú kontrolu: prezentácia, snímky, kód, dokumentácia
+- [ ] Skontrolovať názvy a formáty súborov
+- [ ] Spustiť odovzdaný kód na čistom počítači podľa návodu
