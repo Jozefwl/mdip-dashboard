@@ -56,7 +56,7 @@ Imports only point downwards:
 ## Visual rules (details in ARCHITECTURE.md)
 
 - 2025 is light blue, 2026 is green, in that order, wherever years are the
-  series. In stacked, diverging and donut charts colours mean answers, and the
+  series. In stacked and diverging charts colours mean answers, and the
   year colours are not reused for anything else.
 - Bar axes start at zero. The percentage axis has a fixed range that does not
   change with filters (it widens to 100 % only when a small group would be

@@ -233,34 +233,11 @@ def vytvor_graf_odmitnuti(data):
 
 
 # Účel: jak respondenti vidí požadavek praxe u juniorských pozic.
-# Tři části celku, proto prstencový graf; každý rok má vlastní prstenec.
+# Tři odpovědi tvoří celek, proto skládaný pruh do 100 %. Oproti koláčovému grafu
+# se délky pruhů porovnávají snáz než výseče a roky jsou přímo pod sebou.
 def vytvor_graf_praxe(data):
-    nadpis = "Praxe u juniorských pracovních pozic"
-    podily = podily_podle_roku(data, "pozadavek_praxe", PORADI_PRAXE)
-    if podily.empty:
-        return prazdny_graf(nadpis)
-    vybrane_roky = podily["rok"].unique()
-    # Každý prstenec dostane svou část šířky grafu.
-    sirka = 1 / len(vybrane_roky)
-    fig = go.Figure()
-    for i, rok in enumerate(vybrane_roky):
-        cast = podily.loc[podily["rok"] == rok]
-        zacatek = i * sirka
-        fig.add_trace(go.Pie(
-            labels=cast["odpoved"], values=cast["podil"], hole=0.55, sort=False,
-            direction="clockwise", domain=dict(x=[zacatek + 0.02, zacatek + sirka - 0.02]),
-            marker=dict(colors=[styl.BARVY_ODPOVEDI[o] for o in cast["odpoved"]],
-                        line=dict(color="white", width=2)),
-            texttemplate="%{value:.0f} %", name=rok,
-            hovertemplate="%{label}: %{value:.1f} %<extra>" + rok + "</extra>",
-        ))
-        fig.add_annotation(text=f"<b>{rok}</b>", x=zacatek + sirka / 2, y=0.5, xanchor="center",
-                           xref="paper", yref="paper", showarrow=False,
-                           font=dict(size=18, color=BARVY_ROKU[rok]))
-    fig.update_layout(title=nadpis)
-    uprav_graf(fig)
-    fig.update_layout(legend=dict(y=-0.05, x=0.5, xanchor="center", yanchor="top"))
-    return fig
+    return vytvor_graf_skladany(data, "pozadavek_praxe", PORADI_PRAXE,
+                                "Praxe u juniorských pracovních pozic")
 
 
 # Účel: kolik respondentů vidí na trhu dost pracovních příležitostí.

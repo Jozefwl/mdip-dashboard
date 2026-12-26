@@ -322,7 +322,7 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 | Vnímání trhu práce | `vnimani_trhu` | diverging bar, row per year | Likert scale, negative vs positive side |
 | Doba hledání posledního zaměstnání | `delka_hledani` | grouped horizontal bars | ordinal distribution |
 | Počet odmítnutí uchazeče | `pocet_odmitnuti` | grouped columns | ordinal distribution |
-| Praxe u juniorských pracovních pozic | `pozadavek_praxe` | donut per year | three parts of a whole |
+| Praxe u juniorských pracovních pozic | `pozadavek_praxe` | 100 % stacked bar, row per year | three parts of a whole; replaced a donut on 2026-12-26, bar lengths compare more easily than angles |
 | Dostupnost pracovních příležitostí | `dostupnost_prilezitosti` | diverging bar, row per year | four-point scale without a middle |
 | Stereotypy a předsudky | `stereotyp` | 100 % stacked bar, row per year | yes/no |
 | Preference Gen Z | eight `Ano`/`Ne` columns, share of `Ano` | dot plot, 2025 and 2026 joined by a line | eight items, change between years |
@@ -337,7 +337,7 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 | Trychtýř náborového řízení | three small funnels side by side | counts: sent, reply, interview, offer |
 
 - Colour roles: 2025 light blue and 2026 green wherever years are series
-  (grouped bars, dot plot, donut labels). In stacked, diverging and donut
+  (grouped bars, dot plot). In stacked and diverging
   charts the colours are answers (dark = Ano, light = Ne, grey = undecided;
   red to blue for scales). Audit uses its own pairs for pohlaví, typ pozice
   and generace, never the year colours.
