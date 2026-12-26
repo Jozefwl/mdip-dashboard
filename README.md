@@ -50,15 +50,24 @@ Nasazení je ve větvi `main`.
   (`app:server`), data si při startu stáhne z CDN.
 - `k8s/`: manifesty pro Argo CD (namespace `apps`, doména
   `dashboard.waldhauser.sk`, certifikát Let's Encrypt přes traefik).
-- `.github/workflows/main.yaml`: ruční workflow „Build and Deploy“, které
+- `.github/workflows/main.yml`: ruční workflow „Build and Deploy“, které
   sestaví obraz, nahraje ho do Harboru a změní verzi a CDN uri v `k8s/deployment.yaml`;
-  Argo CD změnu nasadí.
+  Argo CD změnu nasadí. Nakonec vytvoří tag a GitHub Release.
+
+Číslo verze se zvýší samo podle zaškrtnutých voleb:
+
+| Zaškrtnuto | Příklad z 0.1.4 |
+|---|---|
+| nic | 0.1.5 |
+| minor | 0.2.0 |
+| major | 1.0.0 |
+| major i minor | 1.1.0 |
 
 První nasazení:
 
 1. DNS záznam `dashboard.waldhauser.sk` musí mířit na cluster.
 2. Jednou `kubectl apply -f k8s/argocd-application.yaml`.
-3. GitHub → Actions → Build and Deploy → větev `hosting`, verze `0.1.0`.
+3. GitHub → Actions → Build and Deploy → větev `main`, případně zaškrtnout minor nebo major.
 
 Obraz lze vyzkoušet i místně:
 
