@@ -197,7 +197,8 @@ def vytvor_graf_delky_hledani(data):
         return prazdny_graf(nadpis)
     fig = px.bar(podily, x="podil", y="odpoved", color="rok", orientation="h",
                  title=nadpis, barmode="group", color_discrete_map=BARVY_ROKU)
-    fig.update_traces(texttemplate="%{x:.0f} %", textposition="outside",
+    # Desetinné místo, aby různě dlouhé sloupce neměly stejný popisek (19,5 a 20,3 %).
+    fig.update_traces(texttemplate="%{x:.1f} %", textposition="outside",
                       textfont_size=12, cliponaxis=False,
                       hovertemplate="%{y}<br>%{x:.1f} %<extra>%{fullData.name}</extra>")
     uprav_graf(fig)
@@ -218,10 +219,12 @@ def vytvor_graf_odmitnuti(data):
     fig = px.bar(podily, x="odpoved", y="podil", color="rok",
                  title=nadpis, barmode="group", color_discrete_map=BARVY_ROKU)
     # Sloupce jsou na mobilu úzké, proto je znak % jen na ose a v popisku po najetí.
-    fig.update_traces(texttemplate="%{y:.0f}", textposition="outside",
-                      textfont_size=12, constraintext="none", cliponaxis=False,
+    fig.update_traces(texttemplate="%{y:.1f}", textposition="outside",
+                      textfont_size=11, constraintext="none", cliponaxis=False,
                       hovertemplate="%{x}<br>%{y:.1f} %<extra>%{fullData.name}</extra>")
     uprav_graf(fig)
+    # Menší mezery rozšíří sloupce, aby se čísla nad nimi na mobilu nepřekrývala.
+    fig.update_layout(bargap=0.08)
     # Dlouhé odpovědi zalomíme na dva řádky, aby zůstaly vodorovné i na mobilu.
     popisky = ["0×", "1–3×", "4–6×", "Více<br>než 6×", "Dosud se<br>neucházel/a"]
     fig.update_xaxes(categoryorder="array", categoryarray=PORADI_ODMITNUTI,
@@ -357,7 +360,7 @@ def vytvor_graf_mapy(data):
 
 # Účel: jak často firmy odpověděly na CV podle generace uchazeče a pohlaví.
 def vytvor_graf_reakci_generace(data):
-    nadpis = "Reakce podle generace (% CV s odpovědí)"
+    nadpis = "Odpověď firmy podle generace (% CV)"
     miry = mira_odezvy(data, ["generace", "pohlavi"])
     if miry.empty:
         return prazdny_graf(nadpis)
@@ -367,7 +370,8 @@ def vytvor_graf_reakci_generace(data):
                  color_discrete_map=styl.BARVY_POHLAVI)
     fig.update_traces(texttemplate="%{y:.0f} %", textposition="outside", cliponaxis=False,
                       hovertemplate="%{x}, %{fullData.name}<br>"
-                                    "%{y:.1f} % z %{customdata[0]} CV<extra></extra>")
+                                    "Firma odpověděla na %{y:.1f} % "
+                                    "z %{customdata[0]} CV<extra></extra>")
     uprav_graf(fig)
     fig.update_xaxes(title_text="", showgrid=False)
     fig.update_yaxes(osa_procent(miry["mira"].max()))
@@ -377,7 +381,7 @@ def vytvor_graf_reakci_generace(data):
 # Účel: jak se míra odezvy liší mezi administrativními a manuálními pozicemi
 # u jednotlivých generací. Dvě kategorie naráz, proto tepelná mapa s % v buňkách.
 def vytvor_graf_reakci_pozice(data):
-    nadpis = "Reakce podle typu pozice (% CV s odpovědí)"
+    nadpis = "Odpověď firmy podle typu pozice (% CV)"
     miry = mira_odezvy(data, ["typ_pozice", "generace"])
     if miry.empty:
         return prazdny_graf(nadpis)
@@ -390,7 +394,7 @@ def vytvor_graf_reakci_pozice(data):
         zmin=0, zmax=60, colorscale=styl.BARVY_MAPY, xgap=4, ygap=4,
         texttemplate="%{z:.0f} %", textfont=dict(size=16),
         colorbar=dict(ticksuffix=" %", thickness=14, len=0.8),
-        hovertemplate="%{y}, %{x}<br>%{z:.1f} %<extra></extra>",
+        hovertemplate="%{y}, %{x}<br>Firma odpověděla na %{z:.1f} % CV<extra></extra>",
     ))
     fig.update_layout(title=nadpis)
     fig.update_yaxes(ticksuffix="  ", title_text="")

@@ -332,8 +332,8 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
 | Chart | Type | Value |
 |---|---|---|
 | Oslovené firmy v rámci krajů | choropleth with numbers in regions | firms per region; fixed colour scale 0 – max for the whole audit |
-| Reakce podle generace | grouped columns, series = pohlaví | % of CVs with a reply |
-| Reakce podle typu pozice | heatmap typ pozice × generace | % of CVs with a reply, fixed scale 0–60 % |
+| Odpověď firmy podle generace | grouped columns, series = pohlaví | % of CVs with a reply |
+| Odpověď firmy podle typu pozice | heatmap typ pozice × generace | % of CVs with a reply, fixed scale 0–60 % |
 | Trychtýř náborového řízení | three small funnels side by side | counts: sent, reply, interview, offer |
 
 - Colour roles: 2025 light blue and 2026 green wherever years are series
