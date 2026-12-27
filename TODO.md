@@ -7,7 +7,7 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 - [x] Pôvod dát: všetky dáta v dashboarde sú syntetické, inšpirované bakalárskou prácou (107 respondentov, zber 5. až 23. marca 2026; 204 životopisov pre 34 firiem)
 - [x] Citácia: Jan Jonák, Generace Z na trhu práce, bakalárska práca, Unicorn Vysoká škola, 2026, https://theses.unicornuniversity.net/jonak-jan
 - [x] Prečo sa hodnoty líšia od bakalárky: súbory pre dashboard dorobil synteticky Jan Jonák
-- [ ] Overiť, že autor s použitím dát súhlasí a vie, že súbory na CDN sú verejné
+- [x] Autor vie o použití dát aj o tom, že súbory sú na CDN
 - [ ] Rozhodnúť, či audit zostane simulovaný, alebo sa nahradí skutočnými dátami
 - [ ] Overiť v indexe termín a miesta odovzdania: `[dátum]`
 - [ ] Spýtať sa učiteľa, či môže byť kód vo viacerých súboroch
