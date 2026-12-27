@@ -43,11 +43,11 @@ Fotiť až po dokončení časti 2. Každá snímka potrebuje popis, interpretá
 
 ## 5. Dokumentácia ku kódu (PDF)
 
-- [ ] Obsah s číslami strán
-- [ ] Úvod: účel aplikácie, typy grafov, interaktívne prvky
-- [ ] Každá funkcia: názov, umiestnenie, účel, parametre s typmi, návratová hodnota
-- [ ] Príklady použitia s reálnymi dátami
-- [ ] Závislosti s verziami, inštalácia a spustenie krok za krokom
+- [x] Obsah s číslami strán
+- [x] Úvod: účel aplikácie, typy grafov, interaktívne prvky
+- [x] Každá funkcia: názov, umiestnenie, účel, parametre s typmi, návratová hodnota
+- [x] Príklady použitia s reálnymi dátami
+- [x] Závislosti s verziami, inštalácia a spustenie krok za krokom
 
 ## 6. Prezentácia (PDF alebo PPTX, aspoň 10 slidov)
 

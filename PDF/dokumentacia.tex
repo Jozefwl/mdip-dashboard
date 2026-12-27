@@ -1,0 +1,1839 @@
+% Dokumentácia ku kódu dashboardu Gen Z na trhu práce.
+% Preklad: latexmk -xelatex dokumentacia.tex
+\documentclass[11pt,a4paper]{report}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{slovak}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{xcolor}
+\definecolor{tmava}{HTML}{1C3D6E}
+\definecolor{modra}{HTML}{2EA3DC}
+\definecolor{svetla}{HTML}{EAF6FC}
+\usepackage{graphicx,booktabs,tabularx,longtable,array,float}
+\usepackage{fvextra,needspace}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr,enumitem,parskip,caption}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Gen Z na trhu práce: dokumentácia ku kódu},pdfauthor={Jan Jonák, Jozef Waldhauser, Peter Briedoň}}
+\graphicspath{{obrazky/}}
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\castfunkce}[1]{\par\needspace{4\baselineskip}\medskip\noindent\textbf{\textcolor{tmava}{#1}}\par\nopagebreak\smallskip}
+\newtcolorbox{signatura}{colback=svetla,colframe=modra,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\titleformat{\chapter}[hang]{\Huge\bfseries\color{tmava}}{\thechapter}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\Large\bfseries\color{tmava}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{tmava}}{\thesubsection}{0.6em}{}
+\setcounter{tocdepth}{2}\setcounter{secnumdepth}{2}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Gen Z na trhu práce}\rhead{\small Dokumentácia ku kódu}\cfoot{\thepage}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=3em
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.6em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.1em}{3.4em}}
+\makeatother
+
+\makeatletter
+\def\PY@reset{\let\PY@it=\relax \let\PY@bf=\relax%
+    \let\PY@ul=\relax \let\PY@tc=\relax%
+    \let\PY@bc=\relax \let\PY@ff=\relax}
+\def\PY@tok#1{\csname PY@tok@#1\endcsname}
+\def\PY@toks#1+{\ifx\relax#1\empty\else%
+    \PY@tok{#1}\expandafter\PY@toks\fi}
+\def\PY@do#1{\PY@bc{\PY@tc{\PY@ul{%
+    \PY@it{\PY@bf{\PY@ff{#1}}}}}}}
+\def\PY#1#2{\PY@reset\PY@toks#1+\relax+\PY@do{#2}}
+
+\@namedef{PY@tok@w}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.73,0.73}{##1}}}
+\@namedef{PY@tok@c}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}}
+\@namedef{PY@tok@cp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@cs}{\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}\def\PY@bc##1{{\setlength{\fboxsep}{0pt}\colorbox[rgb]{1.00,0.94,0.94}{\strut ##1}}}}
+\@namedef{PY@tok@k}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@kp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@kt}{\def\PY@tc##1{\textcolor[rgb]{0.56,0.13,0.00}{##1}}}
+\@namedef{PY@tok@o}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ow}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@nb}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@nf}{\def\PY@tc##1{\textcolor[rgb]{0.02,0.16,0.49}{##1}}}
+\@namedef{PY@tok@nc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.05,0.52,0.71}{##1}}}
+\@namedef{PY@tok@nn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.05,0.52,0.71}{##1}}}
+\@namedef{PY@tok@ne}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@nv}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.38,0.84}{##1}}}
+\@namedef{PY@tok@no}{\def\PY@tc##1{\textcolor[rgb]{0.38,0.68,0.84}{##1}}}
+\@namedef{PY@tok@nl}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.13,0.44}{##1}}}
+\@namedef{PY@tok@ni}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.84,0.33,0.22}{##1}}}
+\@namedef{PY@tok@na}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@nt}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.02,0.16,0.45}{##1}}}
+\@namedef{PY@tok@nd}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.33,0.33,0.33}{##1}}}
+\@namedef{PY@tok@s}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@sd}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@si}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.44,0.63,0.82}{##1}}}
+\@namedef{PY@tok@se}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@sr}{\def\PY@tc##1{\textcolor[rgb]{0.14,0.33,0.53}{##1}}}
+\@namedef{PY@tok@ss}{\def\PY@tc##1{\textcolor[rgb]{0.32,0.47,0.09}{##1}}}
+\@namedef{PY@tok@sx}{\def\PY@tc##1{\textcolor[rgb]{0.78,0.36,0.04}{##1}}}
+\@namedef{PY@tok@m}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@gh}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gu}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.50,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gd}{\def\PY@tc##1{\textcolor[rgb]{0.63,0.00,0.00}{##1}}}
+\@namedef{PY@tok@gi}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.63,0.00}{##1}}}
+\@namedef{PY@tok@gr}{\def\PY@tc##1{\textcolor[rgb]{1.00,0.00,0.00}{##1}}}
+\@namedef{PY@tok@ge}{\let\PY@it=\textit}
+\@namedef{PY@tok@gs}{\let\PY@bf=\textbf}
+\@namedef{PY@tok@ges}{\let\PY@bf=\textbf\let\PY@it=\textit}
+\@namedef{PY@tok@gp}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.78,0.36,0.04}{##1}}}
+\@namedef{PY@tok@go}{\def\PY@tc##1{\textcolor[rgb]{0.53,0.53,0.53}{##1}}}
+\@namedef{PY@tok@gt}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.27,0.87}{##1}}}
+\@namedef{PY@tok@err}{\def\PY@bc##1{{\setlength{\fboxsep}{\string -\fboxrule}\fcolorbox[rgb]{1.00,0.00,0.00}{1,1,1}{\strut ##1}}}}
+\@namedef{PY@tok@kc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@kd}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@kn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@kr}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@bp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.44,0.13}{##1}}}
+\@namedef{PY@tok@fm}{\def\PY@tc##1{\textcolor[rgb]{0.02,0.16,0.49}{##1}}}
+\@namedef{PY@tok@vc}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.38,0.84}{##1}}}
+\@namedef{PY@tok@vg}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.38,0.84}{##1}}}
+\@namedef{PY@tok@vi}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.38,0.84}{##1}}}
+\@namedef{PY@tok@vm}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.38,0.84}{##1}}}
+\@namedef{PY@tok@sa}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@sb}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@sc}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@dl}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@s2}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@sh}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@s1}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.44,0.63}{##1}}}
+\@namedef{PY@tok@mb}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@mf}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@mh}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@mi}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@il}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@mo}{\def\PY@tc##1{\textcolor[rgb]{0.25,0.63,0.44}{##1}}}
+\@namedef{PY@tok@ch}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}}
+\@namedef{PY@tok@cm}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}}
+\@namedef{PY@tok@cpf}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}}
+\@namedef{PY@tok@c1}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.38,0.63,0.69}{##1}}}
+
+\def\PYZbs{\char`\\}
+\def\PYZus{\char`\_}
+\def\PYZob{\char`\{}
+\def\PYZcb{\char`\}}
+\def\PYZca{\char`\^}
+\def\PYZam{\char`\&}
+\def\PYZlt{\char`\<}
+\def\PYZgt{\char`\>}
+\def\PYZsh{\char`\#}
+\def\PYZpc{\char`\%}
+\def\PYZdl{\char`\$}
+\def\PYZhy{\char`\-}
+\def\PYZsq{\char`\'}
+\def\PYZdq{\char`\"}
+\def\PYZti{\char`\~}
+% for compatibility with earlier versions
+\def\PYZat{@}
+\def\PYZlb{[}
+\def\PYZrb{]}
+\makeatother
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\begin{titlepage}
+\vspace*{4cm}
+{\Huge\bfseries\textcolor{tmava}{GEN Z} \textcolor{modra}{NA TRHU PRÁCE}\par}
+\vspace{0.8cm}{\LARGE Dokumentácia ku kódu dashboardu\par}
+\vspace{2.2cm}
+{\large\textbf{Tím 6}\par\smallskip Jan Jonák\par Jozef Waldhauser\par Peter Briedoň\par}
+\vfill
+{\large MDIP Interpretace a prezentace dat\par zima 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+\tableofcontents
+
+\chapter{Úvod}
+\section{Účel aplikácie}
+Aplikácia je interaktívny dashboard o postavení generácie Z na českom trhu práce. Má dve záložky:
+\begin{itemize}
+\item \textbf{Dotazník} porovnáva 1\,200 syntetických odpovedí za roky 2025 a 2026: ako vnímajú trh práce, ako dlho hľadali zamestnanie a čo je pre nich dôležité.
+\item \textbf{Audit} ukazuje, ako firmy reagovali na 1\,350 simulovaných životopisov uchádzačov z rôznych generácií.
+\end{itemize}
+Je to analytický dashboard. Používateľ si filtrami vyberie skupinu, ktorá ho zaujíma, a karty aj grafy sa prepočítajú. Určený je pre HR tímy, vedenie firiem a ľudí, ktorí sa venujú nezamestnanosti mladých.
+
+\section{Pôvod dát}
+\textbf{Dáta v dashboarde sú syntetické.} Vytvoril ich Jan Jonák, ktorý vychádzal zo svojej bakalárskej práce \emph{Generace Z na trhu práce} (Unicorn Vysoká škola, 2026, \url{https://theses.unicornuniversity.net/jonak-jan}). V nej vyhodnotil dotazník od 107 respondentov z marca 2026 a rozoslal 204 životopisov 34 firmám.
+
+Pre dashboard pripravil väčší súbor. Rok 2025 je modelový, aby sa dalo ukázať porovnanie v čase. Hodnoty sa od bakalárskej práce líšia, preto ich neprezentujeme ako skutočné zistenia.
+
+\section{Hlavné funkcie}
+\begin{itemize}
+\item filtrovanie dát a okamžitý prepočet všetkých kariet a grafov z jedného výberu,
+\item porovnanie rokov 2025 a 2026 v percentách,
+\item export vybraných riadkov do CSV,
+\item hlásenie pri prázdnom výbere, malej vzorke, neúplných dátach a nedostupnom zdroji dát.
+\end{itemize}
+
+\section{Použité typy grafov}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}L@{}}\toprule
+\textbf{Typ} & \textbf{Kde} & \textbf{Prečo}\\\midrule
+Skladaný pruh do 100 \% & vplyv veku, prax, stereotypy & odpovede spolu tvoria celok\\
+Divergentný pruh & vnímanie trhu, dostupnosť príležitostí & škála od negatívnej po pozitívnu odpoveď\\
+Zoskupené stĺpce & dĺžka hľadania, počet odmietnutí, reakcie podľa generácie & porovnanie skupín vedľa seba\\
+Bodový graf & preferencie & osem položiek a zmena medzi rokmi\\
+Mapa & oslovené firmy v krajoch & údaj viazaný na miesto\\
+Heatmapa & reakcie podľa typu pozície & dve kategórie naraz\\
+Lievik & kroky náboru & počet v každom kroku klesá\\\bottomrule
+\end{tabularx}
+
+\section{Interaktívne prvky}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}L@{}}\toprule
+\textbf{Prvok} & \textbf{Čo robí}\\\midrule
+Záložky Dotazník a Audit & prepínajú obsah stránky; sú vpravo hore\\
+Filtre Dotazníka & Rok, Pohlaví, Věková skupina, Kraj\\
+Filtre Auditu & Rok, Kraj, Generace, Pohlaví, Typ pozice\\
+Resetovat filtry & znova načíta stránku a vráti všetky filtre na „Všechny“\\
+Export & stiahne práve vybrané riadky ako CSV\\
+Prejdenie myšou & ukáže presnú hodnotu\\
+Kliknutie na legendu & skryje alebo zobrazí sériu v grafe\\\bottomrule
+\end{tabularx}
+
+\section{Rozdelenie práce}
+\begin{tabularx}{\linewidth}{@{}p{4.4cm}L@{}}\toprule
+\textbf{Člen tímu} & \textbf{Úloha}\\\midrule
+Jan Jonák & dáta a bakalárska práca, z ktorej projekt vychádza\\
+Jozef Waldhauser & dashboard\\
+Peter Briedoň & storytelling a prezentácia\\\bottomrule
+\end{tabularx}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{dotaznik}\caption{Záložka Dotazník bez filtrov.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{audit}\caption{Záložka Audit bez filtrov.}\end{figure}
+
+\chapter{Štruktúra aplikácie}
+\section{Súbory}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}L@{}}\toprule
+\textbf{Súbor} & \textbf{Obsah}\\\midrule
+\kod{app.py} & spustenie aplikácie, nadpis a záložky\\
+\kod{dashboard/dotaznik.py} & rozvrhnutie a callbacky záložky Dotazník\\
+\kod{dashboard/audit.py} & rozvrhnutie a callbacky záložky Audit\\
+\kod{dashboard/grafy.py} & funkcie, ktoré vytvárajú grafy\\
+\kod{dashboard/komponenty.py} & karty, filtre, rámčeky a formátovanie čísel\\
+\kod{dashboard/data.py} & načítanie, čistenie, výber a výpočty\\
+\kod{dashboard/styl.py} & farby, veľkosti písma a slovníky štýlov; neobsahuje funkcie\\
+\kod{pruzkum\_dat.py} & samostatný skript na prieskum dát\\\bottomrule
+\end{tabularx}
+
+Súbory sa importujú len smerom nadol v tomto poradí: \kod{app.py}, záložky, grafy a komponenty, dáta a štýl. Vďaka tomu sa dá každá časť meniť a vysvetliť samostatne.
+
+\section{Čo sa stane po zmene filtra}
+\begin{enumerate}
+\item Používateľ zmení filter a Dash zavolá callback danej záložky.
+\item Callback urobí jeden výber funkciou \kod{vyber\_data} alebo \kod{vyber\_audit}.
+\item Z tohto výberu vypočíta karty a funkcie \kod{vytvor\_graf\_…} vytvoria grafy.
+\item Dash doplní výsledky do stránky. Poradie hodnôt v \kod{return} zodpovedá poradiu \kod{Output}.
+\end{enumerate}
+Každá záložka má dva callbacky: jeden prepočíta celú záložku, druhý obslúži tlačidlo Export.
+
+\section{Vstupné súbory}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{8.6cm}L@{}}\toprule
+\textbf{Súbor} & \textbf{Obsah}\\\midrule
+\kod{kvantititativni\_vyzkum\_data\_2025.csv} & 400 odpovedí, 22 stĺpcov\\
+\kod{kvantititativni\_vyzkum\_data\_2026.csv} & 800 odpovedí, 22 stĺpcov\\
+\kod{audit\_cv.csv} & 1\,350 životopisov pre 225 firiem\\
+\kod{kraje.geojson} & hranice 14 krajov pre mapu\\\bottomrule
+\end{tabularx}
+
+\chapter{Popis funkcií}
+Aplikácia má 51 funkcií a nepoužíva vlastné triedy. Pri každej funkcii je jej umiestnenie, účel, parametre, návratová hodnota a príklad s dátami dashboardu. Príklady sa spúšťajú v hlavnej zložke projektu a uvedené výstupy vznikli ich skutočným spustením. Názvy funkcií a texty v kóde sú po česky, rovnako ako dashboard. Typ DataFrame znamená tabuľku \kod{pandas.DataFrame}.
+
+\section{Prehľad funkcií}
+\begin{longtable}{@{}p{6.2cm}p{6.4cm}r@{}}\toprule
+\textbf{Funkcia} & \textbf{Súbor} & \textbf{Strana}\\\midrule\endhead
+\bottomrule\endfoot
+\hyperref[f:dashboarddatapy:nactisoubor]{\kod{nacti\_soubor}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nactisoubor}\\
+\hyperref[f:dashboarddatapy:nacticsv]{\kod{nacti\_csv}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nacticsv}\\
+\hyperref[f:dashboarddatapy:nactisurovadata]{\kod{nacti\_surova\_data}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nactisurovadata}\\
+\hyperref[f:dashboarddatapy:vynechradkybezroku]{\kod{vynech\_radky\_bez\_roku}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:vynechradkybezroku}\\
+\hyperref[f:dashboarddatapy:vycistidata]{\kod{vycisti\_data}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:vycistidata}\\
+\hyperref[f:dashboarddatapy:nactidata]{\kod{nacti\_data}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nactidata}\\
+\hyperref[f:dashboarddatapy:vyberdata]{\kod{vyber\_data}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:vyberdata}\\
+\hyperref[f:dashboarddatapy:podilypodleroku]{\kod{podily\_podle\_roku}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:podilypodleroku}\\
+\hyperref[f:dashboarddatapy:napuvodnihlavicky]{\kod{na\_puvodni\_hlavicky}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:napuvodnihlavicky}\\
+\hyperref[f:dashboarddatapy:vycistiaudit]{\kod{vycisti\_audit}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:vycistiaudit}\\
+\hyperref[f:dashboarddatapy:nactiaudit]{\kod{nacti\_audit}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nactiaudit}\\
+\hyperref[f:dashboarddatapy:nactikraje]{\kod{nacti\_kraje}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:nactikraje}\\
+\hyperref[f:dashboarddatapy:vyberaudit]{\kod{vyber\_audit}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:vyberaudit}\\
+\hyperref[f:dashboarddatapy:miraodezvy]{\kod{mira\_odezvy}} & \kod{dashboard/data.py} & \pageref{f:dashboarddatapy:miraodezvy}\\
+\hyperref[f:dashboardgrafypy:upravgraf]{\kod{uprav\_graf}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:upravgraf}\\
+\hyperref[f:dashboardgrafypy:prazdnygraf]{\kod{prazdny\_graf}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:prazdnygraf}\\
+\hyperref[f:dashboardgrafypy:osaprocent]{\kod{osa\_procent}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:osaprocent}\\
+\hyperref[f:dashboardgrafypy:upravosuroku]{\kod{uprav\_osu\_roku}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:upravosuroku}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafskladany]{\kod{vytvor\_graf\_skladany}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafskladany}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafdivergentni]{\kod{vytvor\_graf\_divergentni}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafdivergentni}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafvlivuveku]{\kod{vytvor\_graf\_vlivu\_veku}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafvlivuveku}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafvnimani]{\kod{vytvor\_graf\_vnimani}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafvnimani}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafdelkyhledani]{\kod{vytvor\_graf\_delky\_hledani}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafdelkyhledani}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafodmitnuti]{\kod{vytvor\_graf\_odmitnuti}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafodmitnuti}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafpraxe]{\kod{vytvor\_graf\_praxe}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafpraxe}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafdostupnosti]{\kod{vytvor\_graf\_dostupnosti}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafdostupnosti}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafstereotypu]{\kod{vytvor\_graf\_stereotypu}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafstereotypu}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafpreferenci]{\kod{vytvor\_graf\_preferenci}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafpreferenci}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafmapy]{\kod{vytvor\_graf\_mapy}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafmapy}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafreakcigenerace]{\kod{vytvor\_graf\_reakci\_generace}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafreakcigenerace}\\
+\hyperref[f:dashboardgrafypy:vytvorgrafreakcipozice]{\kod{vytvor\_graf\_reakci\_pozice}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgrafreakcipozice}\\
+\hyperref[f:dashboardgrafypy:vytvorgraftrychtyre]{\kod{vytvor\_graf\_trychtyre}} & \kod{dashboard/grafy.py} & \pageref{f:dashboardgrafypy:vytvorgraftrychtyre}\\
+\hyperref[f:dashboardkomponentypy:formatpocet]{\kod{format\_pocet}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:formatpocet}\\
+\hyperref[f:dashboardkomponentypy:formatprocenta]{\kod{format\_procenta}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:formatprocenta}\\
+\hyperref[f:dashboardkomponentypy:vytvorkartu]{\kod{vytvor\_kartu}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:vytvorkartu}\\
+\hyperref[f:dashboardkomponentypy:vytvorfiltr]{\kod{vytvor\_filtr}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:vytvorfiltr}\\
+\hyperref[f:dashboardkomponentypy:vytvorramecekgrafu]{\kod{vytvor\_ramecek\_grafu}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:vytvorramecekgrafu}\\
+\hyperref[f:dashboardkomponentypy:upozorninavzorek]{\kod{upozorni\_na\_vzorek}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:upozorninavzorek}\\
+\hyperref[f:dashboardkomponentypy:vytvorhlaseni]{\kod{vytvor\_hlaseni}} & \kod{dashboard/komponenty.py} & \pageref{f:dashboardkomponentypy:vytvorhlaseni}\\
+\hyperref[f:dashboarddotaznikpy:podil]{\kod{podil}} & \kod{dashboard/dotaznik.py} & \pageref{f:dashboarddotaznikpy:podil}\\
+\hyperref[f:dashboarddotaznikpy:vytvorlayout]{\kod{vytvor\_layout}} & \kod{dashboard/dotaznik.py} & \pageref{f:dashboarddotaznikpy:vytvorlayout}\\
+\hyperref[f:dashboarddotaznikpy:registrujcallbacky]{\kod{registruj\_callbacky}} & \kod{dashboard/dotaznik.py} & \pageref{f:dashboarddotaznikpy:registrujcallbacky}\\
+\hyperref[f:dashboarddotaznikpy:aktualizujdotaznik]{\kod{aktualizuj\_dotaznik}} & \kod{dashboard/dotaznik.py} & \pageref{f:dashboarddotaznikpy:aktualizujdotaznik}\\
+\hyperref[f:dashboarddotaznikpy:exportujvyber]{\kod{exportuj\_vyber}} & \kod{dashboard/dotaznik.py} & \pageref{f:dashboarddotaznikpy:exportujvyber}\\
+\hyperref[f:dashboardauditpy:podil]{\kod{podil}} & \kod{dashboard/audit.py} & \pageref{f:dashboardauditpy:podil}\\
+\hyperref[f:dashboardauditpy:vytvorlayout]{\kod{vytvor\_layout}} & \kod{dashboard/audit.py} & \pageref{f:dashboardauditpy:vytvorlayout}\\
+\hyperref[f:dashboardauditpy:registrujcallbacky]{\kod{registruj\_callbacky}} & \kod{dashboard/audit.py} & \pageref{f:dashboardauditpy:registrujcallbacky}\\
+\hyperref[f:dashboardauditpy:aktualizujaudit]{\kod{aktualizuj\_audit}} & \kod{dashboard/audit.py} & \pageref{f:dashboardauditpy:aktualizujaudit}\\
+\hyperref[f:dashboardauditpy:exportujaudit]{\kod{exportuj\_audit}} & \kod{dashboard/audit.py} & \pageref{f:dashboardauditpy:exportujaudit}\\
+\hyperref[f:apppy:oznacvypadek]{\kod{oznac\_vypadek}} & \kod{app.py} & \pageref{f:apppy:oznacvypadek}\\
+\hyperref[f:pruzkum_datpy:nadpis]{\kod{nadpis}} & \kod{pruzkum\_dat.py} & \pageref{f:pruzkum_datpy:nadpis}\\
+\end{longtable}
+
+\section{Dáta: načítanie, čistenie, výber a výpočty (\kod{dashboard/data.py})}
+Jediné miesto, ktoré vie, odkiaľ dáta pochádzajú a ako sa volajú stĺpce. Dáta sa načítajú raz pri importe do tabuliek \kod{df} a \kod{df\_audit} a potom sa nemenia.
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_soubor}}\label{f:dashboarddatapy:nactisoubor}
+\begin{signatura}\kod{nacti\_soubor(nazev)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Načíta obsah jedného súboru. Ak je v zložke \kod{data/}, použije miestnu kópiu, inak ho stiahne z CDN. Sťahovanie skúša trikrát s limitom 10 sekúnd a pauzou 2 sekundy.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nazev} & str & názov súboru, napríklad audit\_cv.csv\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+bytes: obsah súboru; po treťom neúspechu vyvolá ConnectionError.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{obsah} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}soubor}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{audit\PYZus{}cv.csv}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{type}\PY{p}{(}\PY{n}{obsah}\PY{p}{)}\PY{o}{.}\PY{n+nv+vm}{\PYZus{}\PYZus{}name\PYZus{}\PYZus{}}\PY{p}{,} \PY{n}{obsah}\PY{p}{[}\PY{p}{:}\PY{l+m+mi}{30}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+bytes b'\xef\xbb\xbfid_cv,id_firmy,rok_odeslani'
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_csv}}\label{f:dashboarddatapy:nacticsv}
+\begin{signatura}\kod{nacti\_csv(nazev)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Načíta CSV do tabuľky. Bunku, v ktorej sú len medzery, zmení na prázdnu hodnotu.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nazev} & str & názov súboru CSV\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: tabuľka s pôvodnými názvami stĺpcov.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{audit} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}csv}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{audit\PYZus{}cv.csv}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{audit}\PY{o}{.}\PY{n}{shape}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+(1350, 17)
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_surova\_data}}\label{f:dashboarddatapy:nactisurovadata}
+\begin{signatura}\kod{nacti\_surova\_data()}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Načíta dotazník za všetky roky uvedené v zozname \kod{SOUBORY\_DAT}, odstráni medzery okolo názvov stĺpcov a tabuľky spojí pod seba. Odpovede nečistí.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+DataFrame: surové dáta dotazníka.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{surova} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}surova\PYZus{}data}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{surova}\PY{o}{.}\PY{n}{shape}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{list}\PY{p}{(}\PY{n}{surova}\PY{o}{.}\PY{n}{columns}\PY{p}{[}\PY{p}{:}\PY{l+m+mi}{3}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+(1200, 22)
+['ID RESPONDENTA', 'ROK ŠETŘENÍ', 'ROK NAROZENÍ']
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vynech\_radky\_bez\_roku}}\label{f:dashboarddatapy:vynechradkybezroku}
+\begin{signatura}\kod{vynech\_radky\_bez\_roku(data)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vynechá riadky, ktoré nemajú platný rok, a ich počet vypíše do konzoly. Používa ju čistenie dotazníka aj auditu.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & tabuľka so stĺpcom rok\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: tabuľka, v ktorej je rok celé číslo.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{pandas}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{pd}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{ukazka} \PY{o}{=} \PY{n}{pd}\PY{o}{.}\PY{n}{DataFrame}\PY{p}{(}\PY{p}{\PYZob{}}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{rok}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{p}{[}\PY{l+m+mi}{2025}\PY{p}{,} \PY{k+kc}{None}\PY{p}{,} \PY{l+m+mi}{2026}\PY{p}{]}\PY{p}{\PYZcb{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{vynech\PYZus{}radky\PYZus{}bez\PYZus{}roku}\PY{p}{(}\PY{n}{ukazka}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+    rok
+0  2025
+2  2026
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vycisti\_data}}\label{f:dashboarddatapy:vycistidata}
+\begin{signatura}\kod{vycisti\_data(surova)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Obsahuje všetky pravidlá čistenia dotazníka. Premenuje stĺpce, vynechá riadky bez roku, chýbajúce pohlavie, vekovú skupinu a kraj nahradí textom „Neuvedeno“ a neznáme odpovede zmení na chýbajúce.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{surova} & DataFrame & výsledok funkcie nacti\_surova\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: vyčistená tabuľka; ak chýba očakávaný stĺpec, vyvolá ValueError.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{cista} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{vycisti\PYZus{}data}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}surova\PYZus{}data}\PY{p}{(}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{cista}\PY{p}{[}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{rok}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{pohlavi}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{vnimani\PYZus{}trhu}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{]}\PY{o}{.}\PY{n}{head}\PY{p}{(}\PY{l+m+mi}{3}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+    rok pohlavi     vnimani_trhu
+0  2025    Žena  Spíše negativně
+1  2025     Muž        Neutrálně
+2  2025     Muž        Neutrálně
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_data}}\label{f:dashboarddatapy:nactidata}
+\begin{signatura}\kod{nacti\_data()}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Spojí načítanie a čistenie dotazníka. Pri importe modulu ňou vznikne tabuľka \kod{df}.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+DataFrame: vyčistené dáta dotazníka.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{df} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}data}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{df}\PY{p}{)}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{respondentů}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+1200 respondentů
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vyber\_data}}\label{f:dashboarddatapy:vyberdata}
+\begin{signatura}\kod{vyber\_data(rok, pohlavi, vekova\_skupina, kraj)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vyberie respondentov podľa filtrov. Všetky podmienky platia súčasne, voľba „Všechny“ znamená bez obmedzenia. Pôvodnú tabuľku nemení.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{rok} & int alebo str & rok šetrenia, napríklad 2025, alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{vekova\_skupina} & str & veková skupina, napríklad „1997–1999“, alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: respondenti, ktorí vyhovujú filtrom; môže byť prázdna.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{vyber} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{vyber\PYZus{}data}\PY{p}{(}\PY{l+m+mi}{2025}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Žena}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{vyber}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+191
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{podily\_podle\_roku}}\label{f:dashboarddatapy:podilypodleroku}
+\begin{signatura}\kod{podily\_podle\_roku(data, sloupec, poradi)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vypočíta percentuálny podiel odpovedí v rámci každého roku. Vzorka za rok 2026 je dvakrát väčšia, preto sa neporovnávajú počty, ale percentá. Chýbajúce odpovede nezapočíta.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\kod{sloupec} & str & stĺpec s odpoveďami\\
+\kod{poradi} & list & odpovede v logickom poradí\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: stĺpce rok, odpoved a podil; ak nikto neodpovedal, prázdna tabuľka.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{podily} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{podily\PYZus{}podle\PYZus{}roku}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{stereotyp}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{data}\PY{o}{.}\PY{n}{PORADI\PYZus{}STEREOTYPU}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{podily}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{)}\PY{o}{.}\PY{n}{to\PYZus{}string}\PY{p}{(}\PY{n}{index}\PY{o}{=}\PY{k+kc}{False}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+ rok odpoved  podil
+2025     Ano   61.5
+2025      Ne   38.5
+2026     Ano   69.6
+2026      Ne   30.4
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{na\_puvodni\_hlavicky}}\label{f:dashboarddatapy:napuvodnihlavicky}
+\begin{signatura}\kod{na\_puvodni\_hlavicky(data)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vráti pôvodné názvy stĺpcov z CSV. Používa sa pri exporte.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: tá istá tabuľka s pôvodnými hlavičkami.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{list}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{na\PYZus{}puvodni\PYZus{}hlavicky}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}\PY{o}{.}\PY{n}{columns}\PY{p}{[}\PY{p}{:}\PY{l+m+mi}{4}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['ID RESPONDENTA', 'ROK ŠETŘENÍ', 'ROK NAROZENÍ', 'VĚK V ROCE ŠETŘENÍ']
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vycisti\_audit}}\label{f:dashboarddatapy:vycistiaudit}
+\begin{signatura}\kod{vycisti\_audit(surova)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Pravidlá čistenia auditu. Ponechá potrebné stĺpce, vynechá riadky bez roku, výsledky náboru prevedie na čísla a názvy generácií zjednotí s dashboardom. Prázdnu reakciu nenahrádza nulou, lebo neznamená, že firma neodpovedala.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{surova} & DataFrame & obsah súboru audit\_cv.csv\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: vyčistený audit; pri chýbajúcom stĺpci alebo neznámej generácii vyvolá ValueError.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{audit} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{vycisti\PYZus{}audit}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}csv}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{audit\PYZus{}cv.csv}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{sorted}\PY{p}{(}\PY{n}{audit}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{generace}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{unique}\PY{p}{(}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['Gen Y', 'Gen Z brigády', 'Gen Z práce']
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_audit}}\label{f:dashboarddatapy:nactiaudit}
+\begin{signatura}\kod{nacti\_audit()}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Spojí načítanie a čistenie auditu. Pri importe modulu ňou vznikne tabuľka \kod{df\_audit}.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+DataFrame: vyčistené dáta auditu, jeden riadok je jeden životopis.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}audit}\PY{p}{(}\PY{p}{)}\PY{p}{)}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{životopisů}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+1350 životopisů
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{nacti\_kraje}}\label{f:dashboarddatapy:nactikraje}
+\begin{signatura}\kod{nacti\_kraje()}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Načíta hranice krajov pre mapu.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+dict: GeoJSON; vlastnosť kraj má rovnaké názvy ako audit.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{kraje} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{nacti\PYZus{}kraje}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{kraje}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{features}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{)}\PY{p}{,} \PY{n}{kraje}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{features}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{properties}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{kraj}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+14 Hlavní město Praha
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vyber\_audit}}\label{f:dashboarddatapy:vyberaudit}
+\begin{signatura}\kod{vyber\_audit(rok, kraj, generace, pohlavi, typ\_pozice)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vyberie životopisy podľa filtrov auditu. Funguje rovnako ako \kod{vyber\_data}.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{rok} & int alebo str & rok odoslania alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\kod{generace} & str & „Gen Y“, „Gen Z práce“, „Gen Z brigády“ alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{typ\_pozice} & str & „Administrativní“, „Manuální“ alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: životopisy, ktoré vyhovujú filtrom.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{vyber} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{vyber\PYZus{}audit}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gen Y}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{vyber}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+450
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{mira\_odezvy}}\label{f:dashboarddatapy:miraodezvy}
+\begin{signatura}\kod{mira\_odezvy(data, sloupce)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
+Vypočíta mieru odozvy, teda percento životopisov s reakciou firmy, pre každú kombináciu zadaných stĺpcov. Životopisy s neznámou reakciou vynechá.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & životopisy vybrané funkciou vyber\_audit\\
+\kod{sloupce} & list & stĺpce, podľa ktorých sa dáta rozdelia\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+DataFrame: zadané stĺpce, pocet (počet CV) a mira (v \%).
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}
+
+\PY{n}{miry} \PY{o}{=} \PY{n}{data}\PY{o}{.}\PY{n}{mira\PYZus{}odezvy}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{,} \PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{generace}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{miry}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{)}\PY{o}{.}\PY{n}{to\PYZus{}string}\PY{p}{(}\PY{n}{index}\PY{o}{=}\PY{k+kc}{False}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+     generace  pocet  mira
+        Gen Y    450  42.2
+Gen Z brigády    450  24.4
+  Gen Z práce    450   7.8
+\end{Verbatim}
+
+\section{Grafy (\kod{dashboard/grafy.py})}
+Každý graf má vlastnú funkciu \kod{vytvor\_graf\_…}, ktorá dostane už vyfiltrované dáta a vráti figúru Plotly. Graf sa dá zobraziť samostatne príkazom \kod{fig.show()}.
+
+\needspace{11\baselineskip}\subsection{\kod{uprav\_graf}}\label{f:dashboardgrafypy:upravgraf}
+\begin{signatura}\kod{uprav\_graf(fig, vyska=360)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Nastaví spoločný vzhľad grafov: písmo, okraje, mriežku a legendu mimo grafu. Vypne približovanie osí a skryje čísla, ktoré sa do pruhu nezmestia.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{fig} & plotly Figure & graf, ktorý sa má upraviť\\
+\kod{vyska} & int & výška v pixeloch, predvolene 360\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: ten istý graf s upraveným vzhľadom.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{plotly}\PY{n+nn}{.}\PY{n+nn}{graph\PYZus{}objects}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{go}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{uprav\PYZus{}graf}\PY{p}{(}\PY{n}{go}\PY{o}{.}\PY{n}{Figure}\PY{p}{(}\PY{p}{)}\PY{p}{,} \PY{n}{vyska}\PY{o}{=}\PY{l+m+mi}{400}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{height}\PY{p}{,} \PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{font}\PY{o}{.}\PY{n}{family}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+400 Arial
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{prazdny\_graf}}\label{f:dashboardgrafypy:prazdnygraf}
+\begin{signatura}\kod{prazdny\_graf(nadpis)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Vytvorí graf s hlásením pre výber, v ktorom nie sú žiadne dáta.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nadpis} & str & nadpis grafu\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: graf bez osí s textom hlásenia.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{prazdny\PYZus{}graf}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Vnímání trhu práce}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{annotations}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{text}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Pro tento výběr nejsou žádná data.<br>Změňte filtry.
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{osa\_procent}}\label{f:dashboardgrafypy:osaprocent}
+\begin{signatura}\kod{osa\_procent(nejvyssi\_podil)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Pripraví nastavenie percentuálnej osi. Rozsah je pevný 0 až 60 \%, aby sa pri zmene filtra nemenil. Na 0 až 100 \% sa rozšíri len vtedy, keď by sa stĺpec nezmestil.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nejvyssi\_podil} & float & najvyšší podiel v grafe v \%\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+dict: parametre osi pre Plotly.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{grafy}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{grafy}\PY{o}{.}\PY{n}{osa\PYZus{}procent}\PY{p}{(}\PY{l+m+mi}{39}\PY{p}{)}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{range}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{,} \PY{n}{grafy}\PY{o}{.}\PY{n}{osa\PYZus{}procent}\PY{p}{(}\PY{l+m+mi}{75}\PY{p}{)}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{range}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+[0, 60] [0, 100]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{uprav\_osu\_roku}}\label{f:dashboardgrafypy:upravosuroku}
+\begin{signatura}\kod{uprav\_osu\_roku(fig)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Nastaví zvislú os s rokmi tak, aby bol starší rok hore a Plotly roky nebral ako čísla.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{fig} & plotly Figure & graf s rokmi na zvislej osi\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+Žiadna, upraví priamo odovzdaný graf.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{plotly}\PY{n+nn}{.}\PY{n+nn}{graph\PYZus{}objects}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{go}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{go}\PY{o}{.}\PY{n}{Figure}\PY{p}{(}\PY{p}{)}
+\PY{n}{grafy}\PY{o}{.}\PY{n}{uprav\PYZus{}osu\PYZus{}roku}\PY{p}{(}\PY{n}{fig}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{yaxis}\PY{o}{.}\PY{n}{type}\PY{p}{,} \PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{yaxis}\PY{o}{.}\PY{n}{categoryarray}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+category ('2025', '2026')
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_skladany}}\label{f:dashboardgrafypy:vytvorgrafskladany}
+\begin{signatura}\kod{vytvor\_graf\_skladany(data, sloupec, poradi, nadpis)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Všeobecná funkcia pre skladaný pruh do 100 \%. Jeden riadok je jeden rok, farby sú odpovede. Hodí sa pre odpovede, ktoré spolu tvoria celok.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\kod{sloupec} & str & stĺpec s odpoveďami\\
+\kod{poradi} & list & poradie odpovedí\\
+\kod{nadpis} & str & nadpis grafu\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}skladany}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{stereotyp}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+                                 \PY{n}{data}\PY{o}{.}\PY{n}{PORADI\PYZus{}STEREOTYPU}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Stereotypy}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{p}{[}\PY{n}{serie}\PY{o}{.}\PY{n}{name} \PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['Ano', 'Ne']
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_divergentni}}\label{f:dashboardgrafypy:vytvorgrafdivergentni}
+\begin{signatura}\kod{vytvor\_graf\_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nadpis)}\\{\small \kod{dashboard/grafy.py}}\end{signatura}
+Všeobecná funkcia pre divergentný pruh. Negatívne odpovede kreslí vľavo od nuly, pozitívne vpravo a strednú odpoveď rozdelí napoly na obe strany. Stred zvýrazňuje hrubá čiara.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\kod{sloupec} & str & stĺpec s odpoveďami\\
+\kod{poradi} & list & poradie odpovedí v legende\\
+\kod{zaporne} & list & negatívne odpovede od nuly smerom von\\
+\kod{stredni} & str alebo None & stredná odpoveď, ak ju škála má\\
+\kod{kladne} & list & pozitívne odpovede od nuly smerom von\\
+\kod{nadpis} & str & nadpis grafu\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}divergentni}\PY{p}{(}
+    \PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dostupnost\PYZus{}prilezitosti}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{data}\PY{o}{.}\PY{n}{PORADI\PYZus{}DOSTUPNOSTI}\PY{p}{,}
+    \PY{n}{zaporne}\PY{o}{=}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Spíše ne}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Ne}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{,} \PY{n}{stredni}\PY{o}{=}\PY{k+kc}{None}\PY{p}{,}
+    \PY{n}{kladne}\PY{o}{=}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Spíše ano}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Ano}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{,} \PY{n}{nadpis}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Dostupnost}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{p}{[}\PY{n}{serie}\PY{o}{.}\PY{n}{name} \PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['Spíše ne', 'Ne', 'Spíše ano', 'Ano']
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_vlivu\_veku}}\label{f:dashboardgrafypy:vytvorgrafvlivuveku}
+\begin{signatura}\kod{vytvor\_graf\_vlivu\_veku(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Skladaný pruh: koľko respondentov si myslí, že vek ovplyvňuje šancu na prijatie.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}vlivu\PYZus{}veku}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Ano [61.8, 73.9]
+Nevím [25.0, 18.1]
+Ne [13.2, 8.0]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_vnimani}}\label{f:dashboardgrafypy:vytvorgrafvnimani}
+\begin{signatura}\kod{vytvor\_graf\_vnimani(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Divergentný pruh: ako respondenti vnímajú český trh práce, od veľmi negatívne po veľmi pozitívne. Záporné hodnoty v príklade sú časti pruhu vľavo od nuly.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}vnimani}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Neutrálně [-23.9, -20.2]
+Neutrálně [23.9, 20.2]
+Spíše negativně [-25.5, -33.9]
+Velmi negativně [-12.8, -14.5]
+Spíše pozitivně [12.8, 9.5]
+Velmi pozitivně [1.2, 1.8]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_delky\_hledani}}\label{f:dashboardgrafypy:vytvorgrafdelkyhledani}
+\begin{signatura}\kod{vytvor\_graf\_delky\_hledani(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Zoskupené vodorovné stĺpce: ako dlho respondenti hľadali posledné zamestnanie. Vodorovné sú preto, že odpovede majú dlhé názvy.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}delky\PYZus{}hledani}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+2025 [19.5, 39.0, 23.0, 14.2, 4.2]
+2026 [20.2, 33.9, 23.5, 18.2, 4.1]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_odmitnuti}}\label{f:dashboardgrafypy:vytvorgrafodmitnuti}
+\begin{signatura}\kod{vytvor\_graf\_odmitnuti(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Zoskupené zvislé stĺpce: koľkokrát boli respondenti pri hľadaní práce odmietnutí.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}odmitnuti}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{y}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+2025 [15.0, 37.2, 25.0, 18.2, 4.5]
+2026 [14.4, 35.4, 25.5, 19.9, 4.9]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_praxe}}\label{f:dashboardgrafypy:vytvorgrafpraxe}
+\begin{signatura}\kod{vytvor\_graf\_praxe(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Skladaný pruh: či sa pri juniorských pozíciách vyžaduje prax. Nahradil koláčový graf, lebo dĺžky pruhov sa porovnávajú ľahšie než výseky.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}praxe}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Ano [45.8, 51.4]
+Ne [43.8, 37.0]
+Netýká se mě [10.5, 11.6]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_dostupnosti}}\label{f:dashboardgrafypy:vytvorgrafdostupnosti}
+\begin{signatura}\kod{vytvor\_graf\_dostupnosti(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Divergentný pruh: či je na trhu dosť pracovných príležitostí. Škála nemá strednú odpoveď.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}dostupnosti}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Spíše ne [-45.5, -49.5]
+Ne [-13.0, -18.5]
+Spíše ano [35.8, 28.5]
+Ano [5.8, 3.5]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_stereotypu}}\label{f:dashboardgrafypy:vytvorgrafstereotypu}
+\begin{signatura}\kod{vytvor\_graf\_stereotypu(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Skladaný pruh: koľko respondentov sa stretlo so stereotypmi a predsudkami.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}stereotypu}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Ano [61.5, 69.6]
+Ne [38.5, 30.4]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_preferenci}}\label{f:dashboardgrafypy:vytvorgrafpreferenci}
+\begin{signatura}\kod{vytvor\_graf\_preferenci(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Bodový graf s ôsmimi preferenciami pri výbere práce. Čiara spája roky jednej položky, takže je vidno zmenu. Položky sú zoradené od najdôležitejšej.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & respondenti vybraní funkciou vyber\_data\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}preferenci}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{layout}\PY{o}{.}\PY{n}{yaxis}\PY{o}{.}\PY{n}{categoryarray}\PY{p}{[}\PY{p}{:}\PY{l+m+mi}{3}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+('Mzda', 'Bonusy a benefity', 'Dovolená navíc')
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_mapy}}\label{f:dashboardgrafypy:vytvorgrafmapy}
+\begin{signatura}\kod{vytvor\_graf\_mapy(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Mapa Česka: počet oslovených firiem v krajoch. Farebná škála je pevná pre celý audit, aby sa kraje dali porovnať aj po použití filtra.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & životopisy vybrané funkciou vyber\_audit\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}mapy}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{)}
+\PY{n}{mapa} \PY{o}{=} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{mapa}\PY{o}{.}\PY{n}{locations}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{mapa}\PY{o}{.}\PY{n}{z}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{firem}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Hlavní město Praha 20 firem
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_reakci\_generace}}\label{f:dashboardgrafypy:vytvorgrafreakcigenerace}
+\begin{signatura}\kod{vytvor\_graf\_reakci\_generace(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Zoskupené stĺpce: percento životopisov s odpoveďou podľa generácie a pohlavia. Stĺpce v príklade sú v poradí Gen Y, Gen Z brigády, Gen Z práce.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & životopisy vybrané funkciou vyber\_audit\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}reakci\PYZus{}generace}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{round}\PY{p}{(}\PY{n+nb}{float}\PY{p}{(}\PY{n}{x}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{y}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Muž [39.6, 21.8, 6.2]
+Žena [44.9, 27.1, 9.3]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_reakci\_pozice}}\label{f:dashboardgrafypy:vytvorgrafreakcipozice}
+\begin{signatura}\kod{vytvor\_graf\_reakci\_pozice(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Heatmapa: miera odozvy podľa typu pozície a generácie. Farebná škála je pevná 0 až 60 \%.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & životopisy vybrané funkciou vyber\_audit\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}reakci\PYZus{}pozice}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{list}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{x}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{list}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{y}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{z}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['Gen Y', 'Gen Z práce', 'Gen Z brigády']
+['Administrativní', 'Manuální']
+[[46.8  7.6 35.6]
+ [36.5  8.  10.5]]
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_trychtyre}}\label{f:dashboardgrafypy:vytvorgraftrychtyre}
+\begin{signatura}\kod{vytvor\_graf\_trychtyre(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
+Tri lieviky vedľa seba: koľko životopisov prešlo krokmi náboru v každej generácii. Kroky sú odoslané CV, reakcia, pozvanie na pohovor a ponuka práce.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{data} & DataFrame & životopisy vybrané funkciou vyber\_audit\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+plotly Figure: hotový graf; pri prázdnom výbere graf s hlásením.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{grafy}
+
+\PY{n}{fig} \PY{o}{=} \PY{n}{grafy}\PY{o}{.}\PY{n}{vytvor\PYZus{}graf\PYZus{}trychtyre}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{)}
+\PY{k}{for} \PY{n}{serie} \PY{o+ow}{in} \PY{n}{fig}\PY{o}{.}\PY{n}{data}\PY{p}{:}
+    \PY{n+nb}{print}\PY{p}{(}\PY{n}{serie}\PY{o}{.}\PY{n}{name}\PY{p}{,} \PY{p}{[}\PY{n+nb}{int}\PY{p}{(}\PY{n}{x}\PY{p}{)} \PY{k}{for} \PY{n}{x} \PY{o+ow}{in} \PY{n}{serie}\PY{o}{.}\PY{n}{x}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Gen Y [450, 190, 110, 44]
+Gen Z práce [450, 35, 22, 8]
+Gen Z brigády [450, 110, 79, 25]
+\end{Verbatim}
+
+\section{Komponenty stránky (\kod{dashboard/komponenty.py})}
+Časti stránky, ktoré používajú obe záložky. O dátach nič nevedia, hodnoty do nich dopĺňajú callbacky.
+
+\needspace{11\baselineskip}\subsection{\kod{format\_pocet}}\label{f:dashboardkomponentypy:formatpocet}
+\begin{signatura}\kod{format\_pocet(hodnota)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Zapíše celé číslo s medzerou medzi tisícami.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{hodnota} & int & číslo\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+str: naformátované číslo.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{komponenty}\PY{o}{.}\PY{n}{format\PYZus{}pocet}\PY{p}{(}\PY{l+m+mi}{1200}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+1 200
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{format\_procenta}}\label{f:dashboardkomponentypy:formatprocenta}
+\begin{signatura}\kod{format\_procenta(hodnota)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Zapíše percentá na jedno desatinné miesto s desatinnou čiarkou.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{hodnota} & float & percentá, napríklad 24.8\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+str: naformátované percentá.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{komponenty}\PY{o}{.}\PY{n}{format\PYZus{}procenta}\PY{p}{(}\PY{l+m+mf}{24.815}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+24,8 %
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_kartu}}\label{f:dashboardkomponentypy:vytvorkartu}
+\begin{signatura}\kod{vytvor\_kartu(nazev, id\_hodnoty, vysvetleni, barva)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Vytvorí farebnú kartu s názvom, hodnotou a vysvetlením. Hodnotu doplní callback podľa \kod{id\_hodnoty}.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nazev} & str & názov ukazovateľa\\
+\kod{id\_hodnoty} & str & identifikátor prvku s hodnotou\\
+\kod{vysvetleni} & str & krátke vysvetlenie výpočtu\\
+\kod{barva} & str & farba pozadia zo styl.py\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+html.Div: hotová karta.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}\PY{p}{,} \PY{n}{styl}
+
+\PY{n}{karta} \PY{o}{=} \PY{n}{komponenty}\PY{o}{.}\PY{n}{vytvor\PYZus{}kartu}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Počet respondentů}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dotaznik\PYZhy{}kpi\PYZhy{}pocet}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+                                \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Respondenti ve vybrané skupině}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+                                \PY{n}{styl}\PY{o}{.}\PY{n}{BARVA\PYZus{}KARTY\PYZus{}NEUTRALNI}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{karta}\PY{o}{.}\PY{n}{children}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{children}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{|}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{karta}\PY{o}{.}\PY{n}{children}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{o}{.}\PY{n}{id}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+POČET RESPONDENTŮ | dotaznik-kpi-pocet
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_filtr}}\label{f:dashboardkomponentypy:vytvorfiltr}
+\begin{signatura}\kod{vytvor\_filtr(nazev, id\_prvku, moznosti)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Vytvorí popisok a rozbaľovací zoznam. Predvolená je voľba „Všechny“ a výber sa nedá vymazať.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nazev} & str & popisok filtra\\
+\kod{id\_prvku} & str & identifikátor zoznamu\\
+\kod{moznosti} & list & ponúkané hodnoty\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+html.Div: popisok so zoznamom.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{komponenty}
+
+\PY{n}{filtr} \PY{o}{=} \PY{n}{komponenty}\PY{o}{.}\PY{n}{vytvor\PYZus{}filtr}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Rok}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dotaznik\PYZhy{}rok}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{data}\PY{o}{.}\PY{n}{roky}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{filtr}\PY{o}{.}\PY{n}{children}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{o}{.}\PY{n}{options}\PY{p}{,} \PY{n}{filtr}\PY{o}{.}\PY{n}{children}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{o}{.}\PY{n}{value}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+['Všechny', 2025, 2026] Všechny
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_ramecek\_grafu}}\label{f:dashboardkomponentypy:vytvorramecekgrafu}
+\begin{signatura}\kod{vytvor\_ramecek\_grafu(id\_grafu, flex='1 1 460px')}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Vytvorí biely rámček s miestom pre graf. Kým sa graf prepočítava, zobrazuje indikátor načítavania.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{id\_grafu} & str & identifikátor grafu\\
+\kod{flex} & str & šírka rámčeka v riadku, predvolene 1 1 460px\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+html.Div: rámček s grafom.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}
+
+\PY{n}{ramecek} \PY{o}{=} \PY{n}{komponenty}\PY{o}{.}\PY{n}{vytvor\PYZus{}ramecek\PYZus{}grafu}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dotaznik\PYZhy{}graf\PYZhy{}vnimani}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{ramecek}\PY{o}{.}\PY{n}{children}\PY{o}{.}\PY{n}{children}\PY{o}{.}\PY{n}{id}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+dotaznik-graf-vnimani
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{upozorni\_na\_vzorek}}\label{f:dashboardkomponentypy:upozorninavzorek}
+\begin{signatura}\kod{upozorni\_na\_vzorek(pocet, koho)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Pripraví upozornenie na malú vzorku. Hranica \kod{MALY\_VZOREK} je 30.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{pocet} & int & veľkosť výberu\\
+\kod{koho} & str & čo počítame, napríklad CV\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+str: text upozornenia; pri dostatočnom alebo prázdnom výbere prázdny text.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{komponenty}\PY{o}{.}\PY{n}{upozorni\PYZus{}na\PYZus{}vzorek}\PY{p}{(}\PY{l+m+mi}{7}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{CV}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Pozor, malý vzorek: jen 7 CV. Výsledky mají omezenou vypovídací hodnotu.
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_hlaseni}}\label{f:dashboardkomponentypy:vytvorhlaseni}
+\begin{signatura}\kod{vytvor\_hlaseni(nadpis, text)}\hfill{\small \kod{dashboard/komponenty.py}}\end{signatura}
+Vytvorí rámček so správou, ktorý nahradí obsah stránky, keď sa dáta nepodarí načítať.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{nadpis} & str & nadpis správy\\
+\kod{text} & str & vysvetlenie pre používateľa\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+html.Div: rámček so správou.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{komponenty}
+
+\PY{n}{zprava} \PY{o}{=} \PY{n}{komponenty}\PY{o}{.}\PY{n}{vytvor\PYZus{}hlaseni}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Data se nepodařilo načíst}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+                                   \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zkuste to znovu.}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{zprava}\PY{o}{.}\PY{n}{children}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{children}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Data se nepodařilo načíst
+\end{Verbatim}
+
+\section{Záložka Dotazník (\kod{dashboard/dotaznik.py})}
+Rozvrhnutie záložky a jej dva callbacky. Funkcie \kod{aktualizuj\_dotaznik} a \kod{exportuj\_vyber} sú definované vnútri \kod{registruj\_callbacky} a volá ich Dash.
+
+\needspace{11\baselineskip}\subsection{\kod{podil}}\label{f:dashboarddotaznikpy:podil}
+\begin{signatura}\kod{podil(vyber, sloupec, odpovedi)}\hfill{\small \kod{dashboard/dotaznik.py}}\end{signatura}
+Vypočíta hodnotu do karty: aký podiel respondentov odpovedal jednou zo zadaných odpovedí. Počíta len s platnými odpoveďami, rovnako ako grafy.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{vyber} & DataFrame & vybraní respondenti\\
+\kod{sloupec} & str & stĺpec s odpoveďami\\
+\kod{odpovedi} & list & odpovede, ktoré sa započítajú\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+str: percentá, alebo pomlčka pri prázdnom výbere.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{data}\PY{p}{,} \PY{n}{dotaznik}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{dotaznik}\PY{o}{.}\PY{n}{podil}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{vnimani\PYZus{}trhu}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{dotaznik}\PY{o}{.}\PY{n}{NEGATIVNI}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+45,0 %
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_layout}}\label{f:dashboarddotaznikpy:vytvorlayout}
+\begin{signatura}\kod{vytvor\_layout()}\hfill{\small \kod{dashboard/dotaznik.py}}\end{signatura}
+Zostaví obsah záložky: filtre, tlačidlá, popis výberu, štyri karty, osem grafov a pätku.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+html.Div: obsah záložky Dotazník.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{dotaznik}
+
+\PY{n}{obsah} \PY{o}{=} \PY{n}{dotaznik}\PY{o}{.}\PY{n}{vytvor\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{type}\PY{p}{(}\PY{n}{obsah}\PY{p}{)}\PY{o}{.}\PY{n+nv+vm}{\PYZus{}\PYZus{}name\PYZus{}\PYZus{}}\PY{p}{,} \PY{n+nb}{len}\PY{p}{(}\PY{n}{obsah}\PY{o}{.}\PY{n}{children}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Div 7
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{registruj\_callbacky}}\label{f:dashboarddotaznikpy:registrujcallbacky}
+\begin{signatura}\kod{registruj\_callbacky(app)}\hfill{\small \kod{dashboard/dotaznik.py}}\end{signatura}
+Pripojí k aplikácii oba callbacky záložky. Vďaka tomu môže byť každá záložka vo vlastnom súbore.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{app} & Dash & aplikácia vytvorená v app.py\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+Žiadna, callbacky zaregistruje priamo v aplikácii.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dash}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{Dash}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{dotaznik}
+
+\PY{n}{app} \PY{o}{=} \PY{n}{Dash}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{ukazka}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{app}\PY{o}{.}\PY{n}{layout} \PY{o}{=} \PY{n}{dotaznik}\PY{o}{.}\PY{n}{vytvor\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{dotaznik}\PY{o}{.}\PY{n}{registruj\PYZus{}callbacky}\PY{p}{(}\PY{n}{app}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+2
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{aktualizuj\_dotaznik}}\label{f:dashboarddotaznikpy:aktualizujdotaznik}
+\begin{signatura}\kod{aktualizuj\_dotaznik(rok, pohlavi, vekova\_skupina, kraj)}\hfill{\small \kod{dashboard/dotaznik.py}}\end{signatura}
+Hlavný callback záložky. Spustí sa pri zmene ktoréhokoľvek filtra. Urobí jeden výber dát a z neho vypočíta všetkých 14 výstupov, takže karty a grafy vždy sedia. Poradie v \kod{return} zodpovedá poradiu \kod{Output}.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{rok} & int alebo str & rok šetrenia, napríklad 2025, alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{vekova\_skupina} & str & veková skupina, napríklad „1997–1999“, alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+tuple: 8 grafov, 4 hodnoty kariet, popis výberu a upozornenie.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{app}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{app}
+
+\PY{k}{for} \PY{n}{klic}\PY{p}{,} \PY{n}{zaznam} \PY{o+ow}{in} \PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{o}{.}\PY{n}{items}\PY{p}{(}\PY{p}{)}\PY{p}{:}
+    \PY{k}{if} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dotaznik\PYZhy{}kpi\PYZhy{}pocet}\PY{l+s+s2}{\PYZdq{}} \PY{o+ow}{in} \PY{n}{klic}\PY{p}{:}
+        \PY{n}{funkce} \PY{o}{=} \PY{n}{zaznam}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{callback}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{\PYZus{}\PYZus{}wrapped\PYZus{}\PYZus{}}
+
+\PY{n}{vysledek} \PY{o}{=} \PY{n}{funkce}\PY{p}{(}\PY{l+m+mi}{2025}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Žena}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{vysledek}\PY{p}{[}\PY{l+m+mi}{8}\PY{p}{:}\PY{l+m+mi}{12}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+('191', '43,5 %', '52,9 %', '1–3 měsíce')
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{exportuj\_vyber}}\label{f:dashboarddotaznikpy:exportujvyber}
+\begin{signatura}\kod{exportuj\_vyber(n\_clicks, rok, pohlavi, vekova\_skupina, kraj)}\\{\small \kod{dashboard/dotaznik.py}}\end{signatura}
+Callback tlačidla Export. Stiahne presne tie riadky, z ktorých sú vypočítané grafy. Filtre sú \kod{State}, preto sa export spustí len kliknutím, nie zmenou filtra.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{n\_clicks} & int & počet kliknutí na tlačidlo\\
+\kod{rok} & int alebo str & rok šetrenia, napríklad 2025, alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{vekova\_skupina} & str & veková skupina, napríklad „1997–1999“, alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+dict: súbor dotaznik\_vyber.csv pre dcc.Download.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{app}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{app}
+
+\PY{n}{funkce} \PY{o}{=} \PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{dotaznik\PYZhy{}stazeni.data}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{callback}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{\PYZus{}\PYZus{}wrapped\PYZus{}\PYZus{}}
+\PY{n}{soubor} \PY{o}{=} \PY{n}{funkce}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2025}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Žena}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{soubor}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{filename}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{,} \PY{n+nb}{len}\PY{p}{(}\PY{n}{soubor}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{content}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{splitlines}\PY{p}{(}\PY{p}{)}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{řádků}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+dotaznik_vyber.csv 191 řádků
+\end{Verbatim}
+
+\section{Záložka Audit (\kod{dashboard/audit.py})}
+Má rovnakú stavbu ako záložka Dotazník. Funkcie \kod{aktualizuj\_audit} a \kod{exportuj\_audit} sú definované vnútri \kod{registruj\_callbacky}.
+
+\needspace{11\baselineskip}\subsection{\kod{podil}}\label{f:dashboardauditpy:podil}
+\begin{signatura}\kod{podil(vyber, sloupec)}\hfill{\small \kod{dashboard/audit.py}}\end{signatura}
+Vypočíta hodnotu do karty: podiel životopisov, pri ktorých krok náboru nastal. Životopisy s neznámym výsledkom vynechá.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{vyber} & DataFrame & vybrané životopisy\\
+\kod{sloupec} & str & reakce, pohovor alebo nabidka\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+str: percentá, alebo pomlčka pri prázdnom výbere.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{audit}\PY{p}{,} \PY{n}{data}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{audit}\PY{o}{.}\PY{n}{podil}\PY{p}{(}\PY{n}{data}\PY{o}{.}\PY{n}{df\PYZus{}audit}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{reakce}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+24,8 %
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{vytvor\_layout}}\label{f:dashboardauditpy:vytvorlayout}
+\begin{signatura}\kod{vytvor\_layout()}\hfill{\small \kod{dashboard/audit.py}}\end{signatura}
+Zostaví obsah záložky: filtre, tlačidlá, popis výberu, štyri karty, mapu, dva grafy reakcií, lievik a pätku.
+
+\castfunkce{Parametre}
+Žiadne.
+
+\castfunkce{Návratová hodnota}
+html.Div: obsah záložky Audit.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{audit}
+
+\PY{n}{obsah} \PY{o}{=} \PY{n}{audit}\PY{o}{.}\PY{n}{vytvor\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{type}\PY{p}{(}\PY{n}{obsah}\PY{p}{)}\PY{o}{.}\PY{n+nv+vm}{\PYZus{}\PYZus{}name\PYZus{}\PYZus{}}\PY{p}{,} \PY{n+nb}{len}\PY{p}{(}\PY{n}{obsah}\PY{o}{.}\PY{n}{children}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Div 6
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{registruj\_callbacky}}\label{f:dashboardauditpy:registrujcallbacky}
+\begin{signatura}\kod{registruj\_callbacky(app)}\hfill{\small \kod{dashboard/audit.py}}\end{signatura}
+Pripojí k aplikácii oba callbacky záložky Audit.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{app} & Dash & aplikácia vytvorená v app.py\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+Žiadna, callbacky zaregistruje priamo v aplikácii.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dash}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{Dash}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{dashboard}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{audit}
+
+\PY{n}{app} \PY{o}{=} \PY{n}{Dash}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{ukazka}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{app}\PY{o}{.}\PY{n}{layout} \PY{o}{=} \PY{n}{audit}\PY{o}{.}\PY{n}{vytvor\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{audit}\PY{o}{.}\PY{n}{registruj\PYZus{}callbacky}\PY{p}{(}\PY{n}{app}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n+nb}{len}\PY{p}{(}\PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+2
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{aktualizuj\_audit}}\label{f:dashboardauditpy:aktualizujaudit}
+\begin{signatura}\kod{aktualizuj\_audit(rok, kraj, generace, pohlavi, typ\_pozice)}\hfill{\small \kod{dashboard/audit.py}}\end{signatura}
+Hlavný callback záložky. Pri zmene filtra urobí jeden výber životopisov a z neho vypočíta všetkých 10 výstupov.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{rok} & int alebo str & rok odoslania alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\kod{generace} & str & „Gen Y“, „Gen Z práce“, „Gen Z brigády“ alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{typ\_pozice} & str & „Administrativní“, „Manuální“ alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+tuple: 4 grafy, 4 hodnoty kariet, popis výberu a upozornenie.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{app}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{app}
+
+\PY{k}{for} \PY{n}{klic}\PY{p}{,} \PY{n}{zaznam} \PY{o+ow}{in} \PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{o}{.}\PY{n}{items}\PY{p}{(}\PY{p}{)}\PY{p}{:}
+    \PY{k}{if} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{audit\PYZhy{}kpi\PYZhy{}firmy}\PY{l+s+s2}{\PYZdq{}} \PY{o+ow}{in} \PY{n}{klic}\PY{p}{:}
+        \PY{n}{funkce} \PY{o}{=} \PY{n}{zaznam}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{callback}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{\PYZus{}\PYZus{}wrapped\PYZus{}\PYZus{}}
+
+\PY{n}{vysledek} \PY{o}{=} \PY{n}{funkce}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gen Y}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{vysledek}\PY{p}{[}\PY{l+m+mi}{4}\PY{p}{:}\PY{l+m+mi}{8}\PY{p}{]}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+('225', '450', '42,2 %', '24,4 %')
+\end{Verbatim}
+
+\needspace{11\baselineskip}\subsection{\kod{exportuj\_audit}}\label{f:dashboardauditpy:exportujaudit}
+\begin{signatura}\kod{exportuj\_audit(n\_clicks, rok, kraj, generace, pohlavi, typ\_pozice)}\\{\small \kod{dashboard/audit.py}}\end{signatura}
+Callback tlačidla Export. Stiahne vybrané životopisy.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{n\_clicks} & int & počet kliknutí na tlačidlo\\
+\kod{rok} & int alebo str & rok odoslania alebo „Všechny“\\
+\kod{kraj} & str & názov kraja alebo „Všechny“\\
+\kod{generace} & str & „Gen Y“, „Gen Z práce“, „Gen Z brigády“ alebo „Všechny“\\
+\kod{pohlavi} & str & „Muž“, „Žena“ alebo „Všechny“\\
+\kod{typ\_pozice} & str & „Administrativní“, „Manuální“ alebo „Všechny“\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+dict: súbor audit\_vyber.csv pre dcc.Download.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{app}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{app}
+
+\PY{n}{funkce} \PY{o}{=} \PY{n}{app}\PY{o}{.}\PY{n}{callback\PYZus{}map}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{audit\PYZhy{}stazeni.data}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{callback}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{\PYZus{}\PYZus{}wrapped\PYZus{}\PYZus{}}
+\PY{n}{soubor} \PY{o}{=} \PY{n}{funkce}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gen Y}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Všechny}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{soubor}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{filename}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{p}{,} \PY{n+nb}{len}\PY{p}{(}\PY{n}{soubor}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{content}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}\PY{o}{.}\PY{n}{splitlines}\PY{p}{(}\PY{p}{)}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{l+m+mi}{1}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{řádků}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+audit_vyber.csv 450 řádků
+\end{Verbatim}
+
+\section{Spustenie aplikácie (\kod{app.py})}
+Vytvorí aplikáciu Dash, zostaví nadpis a záložky, zaregistruje callbacky a spustí miestny server.
+
+\needspace{11\baselineskip}\subsection{\kod{oznac\_vypadek}}\label{f:apppy:oznacvypadek}
+\begin{signatura}\kod{oznac\_vypadek(odpoved)}\hfill{\small \kod{app.py}}\end{signatura}
+Existuje len vtedy, keď sa dáta nepodarilo načítať. Hlavnej stránke nastaví stav 503, podľa ktorého Kubernetes spozná výpadok a aplikáciu reštartuje. Príklad simuluje výpadok nedostupnou adresou, zložka \kod{data/} pri ňom musí byť prázdna.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{odpoved} & Flask Response & odpoveď servera pred odoslaním\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+Flask Response: tá istá odpoveď, pri stránke / so stavom 503.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{os}
+
+\PY{n}{os}\PY{o}{.}\PY{n}{environ}\PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{DATA\PYZus{}URL}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]} \PY{o}{=} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{http://127.0.0.1:9/}\PY{l+s+s2}{\PYZdq{}}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{app}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{server}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{server}\PY{o}{.}\PY{n}{test\PYZus{}client}\PY{p}{(}\PY{p}{)}\PY{o}{.}\PY{n}{get}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{/}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{o}{.}\PY{n}{status\PYZus{}code}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+503
+\end{Verbatim}
+
+\section{Prieskum dát (\kod{pruzkum\_dat.py})}
+Samostatný skript, ktorý vypíše do konzoly štruktúru a kontroly dát dotazníka. Dashboard na ňom nezávisí.
+
+\needspace{11\baselineskip}\subsection{\kod{nadpis}}\label{f:pruzkum_datpy:nadpis}
+\begin{signatura}\kod{nadpis(text)}\hfill{\small \kod{pruzkum\_dat.py}}\end{signatura}
+Vypíše do konzoly nadpis časti orámovaný čiarami.
+
+\castfunkce{Parametre}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Názov} & \textbf{Typ} & \textbf{Popis}\\\midrule
+\kod{text} & str & text nadpisu\\
+\bottomrule\end{tabularx}
+
+\castfunkce{Návratová hodnota}
+Žiadna, len vypisuje.
+
+\castfunkce{Príklad}
+\begin{Verbatim}[commandchars=\\\{\},fontsize=\small,breaklines,breakanywhere]
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{pruzkum\PYZus{}dat}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{nadpis}
+
+\PY{n}{nadpis}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{1. Rozměry podle roku šetření}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+
+\castfunkce{Výstup}
+\begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+======================================================================
+1. Rozměry podle roku šetření
+======================================================================
+\end{Verbatim}
+
+
+\chapter{Technické informácie}
+\section{Závislosti}
+Aplikácia je overená na Pythone 3.12. Verzie sú rovnaké ako vo výučbe a sú uvedené v súbore \kod{requirements.txt}.
+
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}p{2.2cm}L@{}}\toprule
+\textbf{Knižnica} & \textbf{Verzia} & \textbf{Použitie}\\\midrule
+dash & 4.4.1 & webová aplikácia, filtre a callbacky\\
+plotly & 7.1.0 & grafy\\
+pandas & 2.2.3 & načítanie, čistenie a výpočty\\
+numpy & 2.3.5 & výpočty, ktoré používa pandas\\\bottomrule
+\end{tabularx}
+
+\section{Prečo tieto knižnice}
+S knižnicami Plotly a Dash sme sa učili pracovať na hodinách predmetu MDIP, preto sme ich použili aj v projekte. Štýl kódu vychádza z príkladov z výučby (\url{https://github.com/karelsafr/MDIP_public}).
+\begin{itemize}
+\item \textbf{Plotly} je ľahko pochopiteľné a má galériu príkladov (\url{https://plotly.com/examples/}), z ktorých sa dá jednoducho vychádzať. Grafy sú interaktívne a pokrýva všetky typy, ktoré potrebujeme.
+\item \textbf{Dash} umožňuje vytvoriť z grafov interaktívny dashboard s filtrami. Je od tvorcov Plotly, takže s jeho grafmi pracuje priamo, a je dobre zdokumentovaný (\url{https://dash.plotly.com/}). Celá aplikácia je v Pythone.
+\item \textbf{Pandas} používame na načítanie, čistenie a výpočty z dát.
+\end{itemize}
+
+\section{Inštalácia}
+Potrebný je Python 3.12 a Git. Príkazy sú pre PowerShell vo Windows.
+\begin{enumerate}
+\item Stiahnite projekt a prejdite do jeho zložky:
+\begin{Verbatim}[fontsize=\small]
+git clone https://github.com/Jozefwl/mdip-dashboard.git
+cd mdip-dashboard
+\end{Verbatim}
+\item Vytvorte a aktivujte virtuálne prostredie:
+\begin{Verbatim}[fontsize=\small]
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+\end{Verbatim}
+\item Nainštalujte knižnice:
+\begin{Verbatim}[fontsize=\small]
+pip install -r requirements.txt
+\end{Verbatim}
+\end{enumerate}
+
+\section{Spustenie}
+\begin{Verbatim}[fontsize=\small]
+python app.py
+\end{Verbatim}
+Potom otvorte v prehliadači \url{http://127.0.0.1:8050}. Aplikácia sa ukončí klávesmi Ctrl+C.
+
+Dáta sa pri spustení stiahnu z CDN, preto treba pripojenie na internet. Bez internetu aplikácia funguje, ak sú všetky štyri vstupné súbory v zložke \kod{data/}. Inú adresu dát možno nastaviť premennou prostredia \kod{DATA\_URL}.
+
+\section{Používanie dashboardu}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{filtry}\caption{Záložky, filtre a tlačidlá.}\end{figure}
+\begin{enumerate}
+\item Vpravo hore vyberte záložku Dotazník alebo Audit.
+\item Vo filtroch zvoľte skupinu. Filtre sa dajú kombinovať a platia súčasne.
+\item Text pod filtrami vypíše, čo je vybrané a koľko záznamov výber obsahuje.
+\item Presnú hodnotu ukáže graf po prejdení myšou.
+\item Tlačidlo Export stiahne vybrané riadky, tlačidlo Resetovat filtry zruší výber.
+\end{enumerate}
+
+\begin{figure}[H]\centering\includegraphics[width=0.68\linewidth]{pred_filtrem}\caption{Pred použitím filtra: všetkých 1\,200 respondentov.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.68\linewidth]{po_filtru}\caption{Po výbere žien z roku 2025: 191 respondentiek, prepočítali sa karty aj grafy.}\end{figure}
+
+\chapter{Ošetrenie chýb a overenie}
+\section{Neobvyklé situácie}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}L@{}}\toprule
+\textbf{Situácia} & \textbf{Správanie}\\\midrule
+Prázdny výber & karty ukážu pomlčku, grafy hlásenie „Pro tento výběr nejsou žádná data“\\
+Malá vzorka & pod 30 respondentov v niektorom roku alebo pod 30 životopisov sa zobrazí upozornenie\\
+Chýbajúca odpoveď & nezapočíta sa do podielov; pod filtrami sa zobrazí ich počet\\
+Neznáma odpoveď v dotazníku & berie sa ako chýbajúca a vypíše sa do konzoly\\
+Chýbajúci stĺpec & načítanie skončí chybou s názvom stĺpca\\
+Nový rok & po pridaní súboru do \kod{SOUBORY\_DAT} sa doplní do filtra aj grafov\\
+Aktualizácia dát & prejaví sa po reštarte aplikácie\\
+Nedostupné dáta & po troch pokusoch sa zobrazí stránka „Data se nepodařilo načíst“\\\bottomrule
+\end{tabularx}
+
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{prazdny_vyber}\caption{Prázdny výber: pomlčky v kartách a hlásenie v grafoch.}\end{figure}
+
+\section{Kontrolné hodnoty}
+Projekt nemá automatické testy. Po úprave kódu sa aplikácia spustí a porovnajú sa tieto hodnoty:
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}L@{}}\toprule
+\textbf{Záložka a filtre} & \textbf{Očakávaný výsledok}\\\midrule
+Dotazník, všetko „Všechny“ & 1\,200 respondentov; negatívne vnímanie 45,0 \%; nedostatok príležitostí 64,8 \%; hľadanie 1–3 mesiace\\
+Dotazník, 2025 a Žena, Export & CSV so 191 riadkami\\
+Dotazník, 2025, Žena, 1997–1999, Pardubický kraj & prázdny výber\\
+Audit, všetko „Všechny“ & 225 firiem; 1\,350 životopisov; miera odozvy 24,8 \%; pohovor 15,6 \%\\
+Audit, Gen Y & miera odozvy 42,2 \%\\\bottomrule
+\end{tabularx}
+\end{document}
