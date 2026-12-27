@@ -4,9 +4,10 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 
 ## 1. Rozhodnúť a zistiť
 
-- [ ] Zistiť, koľko z 1 200 odpovedí dotazníka je skutočných a koľko syntetických: `[počet]`
-- [ ] Doplniť citáciu bakalárskej práce Jana Jonáka: `[názov, škola, rok]`
-- [ ] Overiť, že autor s použitím dát súhlasí
+- [x] Pôvod dát: všetky dáta v dashboarde sú syntetické, inšpirované bakalárskou prácou (107 respondentov, zber 5. až 23. marca 2026; 204 životopisov pre 34 firiem)
+- [x] Citácia: Jan Jonák, Generace Z na trhu práce, bakalárska práca, Unicorn Vysoká škola, 2026, https://theses.unicornuniversity.net/jonak-jan
+- [x] Prečo sa hodnoty líšia od bakalárky: súbory pre dashboard dorobil synteticky Jan Jonák
+- [ ] Overiť, že autor s použitím dát súhlasí a vie, že súbory na CDN sú verejné
 - [ ] Rozhodnúť, či audit zostane simulovaný, alebo sa nahradí skutočnými dátami
 - [ ] Overiť v indexe termín a miesta odovzdania: `[dátum]`
 - [ ] Spýtať sa učiteľa, či môže byť kód vo viacerých súboroch
@@ -15,7 +16,8 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 
 - [x] Viac typov grafov, filtre, export
 - [x] Ošetrenie nových rokov, prázdnych hodnôt, neznámych odpovedí v dotazníku a výpadku CDN
-- [ ] Označiť na záložke Dotazník, že dáta sú čiastočne syntetické
+- [x] Označiť na oboch záložkách, že dáta sú syntetické a rok 2025 je modelový
+- [ ] Upraviť v `README.md` opis dát, aby uvádzal, že sú syntetické
 - [ ] Skontrolovať legendu grafu „Vnímání trhu práce“ pri šírke okna 1280 px (na jednej snímke prekryla popisky osi)
 - [ ] Doplniť docstringy funkciám, ktoré ich nemajú (účel, parametre, návratová hodnota)
 - [ ] Napísať do kódu, prečo používame Plotly a Dash
@@ -49,6 +51,7 @@ Fotiť až po dokončení časti 2. Každá snímka potrebuje popis, interpretá
 
 ## 6. Prezentácia (PDF alebo PPTX, aspoň 10 slidov)
 
+- [ ] Uviesť, že dáta sú syntetické, a rozdiely medzi rokmi 2025 a 2026 neprezentovať ako zistenia
 - [ ] Úvod: výber a zdroj dát, cieľová skupina, typ dashboardu (analytický) a zdôvodnenie
 - [ ] Každý graf: typ, prečo sme ho zvolili, aké dáta ukazuje, čím prispieva
 - [ ] Každý interaktívny prvok: funkcia, umiestnenie, vplyv na grafy

@@ -66,7 +66,11 @@ def vytvor_layout():
             komponenty.vytvor_ramecek_grafu("audit-graf-trychtyre"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
         html.Footer([
-            html.P("Data auditu jsou zatím simulovaná. Jeden řádek dat je jedno CV "
+            html.P("Data auditu jsou simulovaná. Inspirovala je bakalářská práce: Jan Jonák, "
+                   "Generace Z na trhu práce, Unicorn Vysoká škola, 2026 (204 životopisů "
+                   "pro 34 firem). Rok 2025 je modelový. Hodnoty se od práce liší a nejsou "
+                   "skutečným zjištěním o chování firem."),
+            html.P("Jeden řádek dat je jedno CV "
                    "odeslané jedné firmě; každá firma dostala šest CV (tři generace, "
                    "muž a žena)."),
             html.P("Míra odezvy a pozvání na pohovor jsou podíly z odeslaných CV. "

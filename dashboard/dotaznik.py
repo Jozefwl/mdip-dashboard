@@ -4,6 +4,7 @@ Cíl: výsledky dotazníkového šetření 2025 a 2026 podle papírového návrh
 Obsah shora dolů: filtry (Rok, Pohlaví, Věková skupina, Kraj), tlačítka Resetovat filtry
 a Export, popis výběru, čtyři karty, osm grafů.
 Pravidlo: všechny karty i grafy používají stejný výběr z vyber_data.
+Stav: data dotazníku jsou syntetická, rok 2025 je modelový.
 Identifikátory prvků začínají předponou dotaznik-.
 """
 
@@ -79,6 +80,10 @@ def vytvor_layout():
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-preferenci", flex="2 1 560px"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
         html.Footer([
+            html.P("Data dotazníku jsou syntetická. Inspirovala je bakalářská práce: Jan Jonák, "
+                   "Generace Z na trhu práce, Unicorn Vysoká škola, 2026 (107 respondentů, "
+                   "březen 2026). Rok 2025 je modelový. Hodnoty se od práce liší a nejsou "
+                   "skutečným zjištěním o generaci Z."),
             html.P("Grafy ukazují podíl respondentů v % v rámci každého roku šetření. "
                    "Vzorek 2026 je dvakrát větší než 2025, proto neporovnáváme počty."),
             html.P("Ve vnímání trhu a dostupnosti příležitostí jsou negativní odpovědi vlevo "
@@ -128,7 +133,8 @@ def registruj_callbacky(app):
             hledani = hledali.mode().iloc[0]
         celkem = komponenty.format_pocet(len(data.df))
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
-                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů.")
+                 f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů. "
+                 f"Data dotazníku jsou syntetická.")
         chybi_odpovedi = vyber[list(data.ODPOVEDI)].isna().sum().sum()
         if chybi_odpovedi > 0:
             popis += (f" Chybějící nebo neznámé odpovědi: {chybi_odpovedi}, "
