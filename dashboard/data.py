@@ -250,17 +250,14 @@ PORADI_GENERACI = ["Gen Y", "Gen Z práce", "Gen Z brigády"]
 
 # Kam na mapě napsat číslo kraje (zeměpisná délka, šířka). Středočeský kraj
 # obklopuje Prahu, proto jeho popisek posouváme na jihovýchod od ní.
-# Plotly kreslí stupeň šířky stejně velký jako stupeň délky a Česko pak vypadá
-# zploštělé. Soubor kraje.geojson je proto roztažený na výšku o 15 % od šířky 49,8
-# a šířky v této tabulce jsou posunuté stejně.
 POLOHY_POPISKU = {
-    "Hlavní město Praha": (14.47, 50.10), "Středočeský": (14.85, 49.80),
-    "Jihočeský": (14.45, 48.94), "Plzeňský": (13.20, 49.51),
-    "Karlovarský": (12.75, 50.26), "Ústecký": (13.85, 50.66),
-    "Liberecký": (15.00, 50.89), "Královéhradecký": (15.80, 50.49),
-    "Pardubický": (16.20, 49.91), "Kraj Vysočina": (15.60, 49.34),
-    "Jihomoravský": (16.60, 49.00), "Olomoucký": (17.20, 49.80),
-    "Zlínský": (17.65, 49.11), "Moravskoslezský": (18.05, 49.86),
+    "Hlavní město Praha": (14.47, 50.06), "Středočeský": (14.85, 49.80),
+    "Jihočeský": (14.45, 49.05), "Plzeňský": (13.20, 49.55),
+    "Karlovarský": (12.75, 50.20), "Ústecký": (13.85, 50.55),
+    "Liberecký": (15.00, 50.75), "Královéhradecký": (15.80, 50.40),
+    "Pardubický": (16.20, 49.90), "Kraj Vysočina": (15.60, 49.40),
+    "Jihomoravský": (16.60, 49.10), "Olomoucký": (17.20, 49.80),
+    "Zlínský": (17.65, 49.20), "Moravskoslezský": (18.05, 49.85),
 }
 
 

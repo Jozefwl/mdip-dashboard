@@ -38,7 +38,7 @@ Data nejsou součástí repozitáře. Aplikace je načítá z
 - `kvantititativni_vyzkum_data_2025.csv`
 - `kvantititativni_vyzkum_data_2026.csv`
 - `audit_cv.csv` (audit CV, zatím simulovaný)
-- `kraje.geojson` (hranice krajů pro mapu, na výšku roztažené o 15 %)
+- `kraje.geojson` (hranice krajů pro mapu)
 
 Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
 

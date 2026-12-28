@@ -204,9 +204,7 @@ Anti-goals
   - `audit_cv.csv` (1 350 CVs sent to 225 firms, 2025 and 2026; simulated,
     column `puvod` = `SYNTETICKÉ`)
   - `kraje.geojson` (boundaries of the 14 regions for the map, simplified,
-    polygons wound clockwise as Plotly/d3-geo expects; latitudes stretched by
-    15 % around 49.8 so that Czechia does not look flattened, `POLOHY_POPISKU`
-    in `data.py` is shifted the same way)
+    polygons wound clockwise as Plotly/d3-geo expects)
 - Both files have the same 22 columns. Several header names have trailing
   spaces. All answer columns are categorical text; the eight preference
   columns are `Ano`/`Ne`.

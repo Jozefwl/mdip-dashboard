@@ -351,7 +351,11 @@ def vytvor_graf_mapy(data):
         textfont=dict(size=15, family="Arial Black, Arial", color=barvy_cisel),
         showlegend=False,
     ))
-    fig.update_geos(fitbounds="locations", visible=False)
+    # Bez projekce kreslí Plotly stupeň šířky stejně velký jako stupeň délky a Česko
+    # vypadá zploštělé. Mercatorova projekce mu vrátí skutečný tvar. Výřez zadáváme
+    # sami, protože fitbounds by s ní mapu zbytečně zmenšil.
+    fig.update_geos(projection_type="mercator", visible=False,
+                    lonaxis_range=[12.0, 18.95], lataxis_range=[48.5, 51.1])
     fig.update_layout(title=nadpis)
     uprav_graf(fig, vyska=470)
     fig.update_layout(margin=dict(l=10, r=10, t=60, b=10))
