@@ -68,12 +68,13 @@ def prazdny_graf(nadpis):
 def osa_procent(nejvyssi_podil):
     """Pevný rozsah procentní osy, aby malá skupina nevypadala dramatičtěji než celek.
 
-    Když podíl v malé skupině přeleze 60 %, ukážeme celou škálu 0-100,
-    protože oříznutý sloupec by lhal víc než větší osa.
+    Když by se sloupec malé skupiny i s číslem nad ním nevešel, ukážeme celou
+    škálu 0-100, protože oříznutý sloupec by lhal víc než větší osa.
     """
     konec_osy = 60
-    if nejvyssi_podil > 60:
-        konec_osy = 100
+    if nejvyssi_podil > 55:
+        # Místo nad 100 % je pro číslo, jinak by ho u sloupce 100 % zakryla legenda.
+        konec_osy = 115
     return dict(range=[0, konec_osy], dtick=20, ticksuffix=" %", title_text="")
 
 
@@ -277,7 +278,7 @@ def vytvor_graf_stereotypu(data):
 def vytvor_graf_preferenci(data):
     """Bodový graf: podíl odpovědí Ano u osmi položek, jeden bod za každý rok."""
     nadpis = "Preference Gen Z: co je při výběru práce důležité"
-    if data.empty:
+    if data[list(PREFERENCE)].dropna(how="all").empty:
         return prazdny_graf(nadpis)
 
     # 1. Podíl odpovědí Ano v %: řádky jsou roky, sloupce jednotlivé položky.
@@ -385,7 +386,9 @@ def vytvor_graf_reakci_generace(data):
                  title=nadpis, barmode="group", custom_data=["pocet"],
                  category_orders={"generace": PORADI_GENERACI, "pohlavi": ["Muž", "Žena"]},
                  color_discrete_map=styl.BARVY_POHLAVI)
-    fig.update_traces(texttemplate="%{y:.0f} %", textposition="outside", cliponaxis=False,
+    # constraintext="none" nechá číslo i nad sloupcem, který je na mobilu užší než text.
+    fig.update_traces(texttemplate="%{y:.0f} %", textposition="outside",
+                      constraintext="none", cliponaxis=False,
                       hovertemplate="%{x}, %{fullData.name}<br>"
                                     "Firma odpověděla na %{y:.1f} % "
                                     "z %{customdata[0]} CV<extra></extra>")
