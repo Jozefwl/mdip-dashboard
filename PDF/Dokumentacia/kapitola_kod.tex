@@ -1,0 +1,107 @@
+\chapter{Ako je kód navrhnutý}
+Táto kapitola vysvetľuje, prečo je kód usporiadaný práve takto. Podrobný popis jednotlivých funkcií je v nasledujúcej kapitole.
+
+\section{Vrstvy a závislosti súborov}
+Každý súbor má jednu úlohu a importuje len súbory z nižších vrstiev.
+
+\begin{tabularx}{\linewidth}{@{}p{1.6cm}>{\raggedright\arraybackslash}p{6.4cm}L@{}}\toprule
+\textbf{Vrstva} & \textbf{Súbor} & \textbf{Čo nesmie}\\\midrule
+1 & \kod{app.py} & počítať s dátami\\
+2 & \kod{dotaznik.py}, \kod{audit.py} & obsahovať pravidlá čistenia\\
+3 & \kod{grafy.py}, \kod{komponenty.py} & filtrovať dáta; \kod{grafy.py} neimportuje Dash\\
+4 & \kod{data.py}, \kod{styl.py} & vedieť o grafoch a stránke\\\bottomrule
+\end{tabularx}
+
+Zmena farby sa preto robí len v \kod{styl.py} a zmena názvu stĺpca len v \kod{data.py}. Funkcie na grafy sa dajú vyskúšať v konzole aj bez spusteného dashboardu, lebo dostanú tabuľku a vrátia graf.
+
+\section{Ako funguje callback}
+Callback je funkcia, ktorú Dash zavolá po zmene filtra. \kod{Input} hovorí, ktoré prvky ju spustia, a \kod{Output}, kam sa zapíše výsledok. Skrátená ukážka zo súboru \kod{dotaznik.py}:
+
+\begin{Verbatim}[fontsize=\small,breaklines,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+@app.callback(
+    Output("dotaznik-graf-vlivu-veku", "figure"),
+    Output("dotaznik-graf-vnimani", "figure"),
+    ...                                          # ďalších 12 výstupov
+    Input("dotaznik-rok", "value"),
+    Input("dotaznik-pohlavi", "value"),
+    Input("dotaznik-vekova-skupina", "value"),
+    Input("dotaznik-kraj", "value"),
+)
+def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
+\end{Verbatim}
+
+Callback má 14 výstupov a 4 vstupy, v Audite je to 10 výstupov a 5 vstupov. Poradie hodnôt v \kod{return} musí zodpovedať poradiu \kod{Output}, preto je pri každej hodnote v kóde poznámka, kam patrí.
+
+\textbf{Prečo jeden veľký callback a nie jeden pre každý graf?} Všetky karty a grafy vznikajú z jediného výberu, takže nemôžu ukazovať rôzne skupiny. Dáta sa navyše filtrujú len raz.
+
+\needspace{16\baselineskip}\section{Input a State pri exporte}
+Tlačidlo Export má vlastný callback. Klik na tlačidlo je \kod{Input}, filtre sú \kod{State}:
+
+\begin{Verbatim}[fontsize=\small,breaklines,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+Output("dotaznik-stazeni", "data"),
+Input("dotaznik-export", "n_clicks"),
+State("dotaznik-rok", "value"),
+State("dotaznik-pohlavi", "value"),
+State("dotaznik-vekova-skupina", "value"),
+State("dotaznik-kraj", "value"),
+prevent_initial_call=True,
+\end{Verbatim}
+
+Hodnotu \kod{State} si funkcia prečíta, ale jej zmena ju nespustí. Bez toho by sa súbor stiahol po každej zmene filtra. Parameter \kod{prevent\_initial\_call=True} zabráni stiahnutiu hneď po otvorení stránky.
+
+\section{Výber dát podľa filtrov}
+Voľba „Všechny“ znamená, že sa podmienka preskočí. Ostatné podmienky platia súčasne:
+
+\begin{Verbatim}[fontsize=\small,breaklines,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+def vyber_data(rok, pohlavi, vekova_skupina, kraj):
+    """Všechny podmínky platí současně. Původní df neměníme."""
+    vyber = df
+    if rok != "Všechny":
+        vyber = vyber.loc[vyber["rok"] == rok]
+    if pohlavi != "Všechny":
+        vyber = vyber.loc[vyber["pohlavi"] == pohlavi]
+    if vekova_skupina != "Všechny":
+        vyber = vyber.loc[vyber["vekova_skupina"] == vekova_skupina]
+    if kraj != "Všechny":
+        vyber = vyber.loc[vyber["kraj"] == kraj]
+    return vyber
+\end{Verbatim}
+
+Pôvodná tabuľka \kod{df} sa nikdy nemení. Vďaka tomu jeden používateľ neovplyvní dáta druhému.
+
+\section{Čistenie dát}
+Pravidlá dotazníka sú vo funkcii \kod{vycisti\_data} a pravidlá auditu vo \kod{vycisti\_audit}. Prieskum dát nenašiel v súboroch chýbajúce hodnoty ani preklepy, pravidlá teda chránia pred chybami v budúcich dátach.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.9cm}L@{}}\toprule
+\textbf{Čo môže prísť} & \textbf{Čo urobí kód} & \textbf{Prečo}\\\midrule
+Medzera v názve stĺpca & odstráni ju & názvy v CSV majú na konci medzeru\\
+Chýba stĺpec & skončí chybou s jeho názvom & graf by inak ukázal nezmysel\\
+Riadok bez roka & vynechá ho a počet vypíše do konzoly & nepatrí do žiadneho roka\\
+Chýba pohlavie, vek alebo kraj & doplní „Neuvedeno“ & odpovede človeka sa nestratia a dá sa vyfiltrovať\\
+Neznáma odpoveď & berie ju ako chýbajúcu & karty aj grafy počítajú z rovnakých odpovedí\\
+Prázdna reakcia firmy & nechá ju prázdnu, nie nulu & nevieme, či firma odpovedala\\\bottomrule
+\end{tabularx}
+
+\section{Výpadok dát}
+Sťahovanie skúša \kod{nacti\_soubor} trikrát, vždy najviac 10 sekúnd, s pauzou 2 sekundy. Keď zlyhajú všetky pokusy, vyvolá \kod{ConnectionError}. Zachytí ho \kod{app.py}:
+
+\begin{Verbatim}[fontsize=\small,breaklines,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
+try:
+    from dashboard import audit, dotaznik
+    data_nactena = True
+except ConnectionError as chyba:
+    print(f"Dashboard běží bez dat. {chyba}", file=sys.stderr)
+    data_nactena = False
+\end{Verbatim}
+
+Aplikácia sa preto spustí aj bez dát a používateľ uvidí vysvetlenie. Hlavná stránka zároveň vráti stav 503. Podľa neho server, na ktorom dashboard beží, spozná, že má aplikáciu reštartovať.
+
+\section{Rýchlosť}
+Súbory sa načítajú raz pri spustení, nie pri každej zmene filtra. Prepočet všetkých ôsmich grafov Dotazníka trval na našom počítači asi 0,4 sekundy a štyroch grafov Auditu asi 0,2 sekundy (medián z 20 meraní bez filtrov, bez prenosu do prehliadača). Ďalšie zrýchľovanie by kód skomplikovalo, preto sme ho nerobili.
+
+\section{Pridanie nového roka}
+\begin{enumerate}
+\item Do zoznamu \kod{SOUBORY\_DAT} v \kod{data.py} pridajte názov súboru.
+\item Aplikáciu reštartujte.
+\end{enumerate}
+Rok sa sám objaví vo filtri aj v grafoch. Farby sú v \kod{styl.py} pripravené do roku 2029, ďalší rok by bol sivý.

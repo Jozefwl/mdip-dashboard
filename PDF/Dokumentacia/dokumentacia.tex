@@ -1,5 +1,8 @@
 % Dokumentácia ku kódu dashboardu Gen Z na trhu práce.
-% Preklad: latexmk -xelatex dokumentacia.tex
+% Spoločný základ oboch verzií. Samostatne sa neprekladá, prekladajú sa:
+% latexmk -xelatex dokumentace_kod.tex      (verzia pre kontrolu kódu)
+% latexmk -xelatex dokumentace_grafika.tex  (verzia pre grafickú kontrolu)
+% Oba súbory nastavia \verzia a načítajú tento základ.
 \documentclass[11pt,a4paper]{report}
 \usepackage[a4paper,margin=2.3cm]{geometry}
 \usepackage{fontspec}
@@ -18,7 +21,8 @@
 \usepackage{titlesec,fancyhdr,enumitem,parskip,caption}
 \usepackage[hidelinks,unicode]{hyperref}
 \hypersetup{pdftitle={Gen Z na trhu práce: dokumentácia ku kódu},pdfauthor={Jan Jonák, Jozef Waldhauser, Peter Briedoň}}
-\graphicspath{{obrazky/}}
+\graphicspath{{obrazky/}{../Prezentacia/obrazky/}}
+\newcommand{\prekod}[2]{\ifdefstring{\verzia}{kod}{#1}{#2}}
 \newcommand{\kod}[1]{\texttt{#1}}
 \newcommand{\castfunkce}[1]{\par\needspace{4\baselineskip}\medskip\noindent\textbf{\textcolor{tmava}{#1}}\par\nopagebreak\smallskip}
 \newtcolorbox{signatura}{colback=svetla,colframe=modra,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
@@ -28,7 +32,7 @@
 \titleformat{\subsection}{\large\bfseries\color{tmava}}{\thesubsection}{0.6em}{}
 \setcounter{tocdepth}{2}\setcounter{secnumdepth}{2}
 \setlength{\headheight}{15pt}
-\pagestyle{fancy}\fancyhf{}\lhead{\small Gen Z na trhu práce}\rhead{\small Dokumentácia ku kódu}\cfoot{\thepage}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Gen Z na trhu práce}\rhead{\small Dokumentácia: \prekod{kontrola kódu}{grafická kontrola}}\cfoot{\thepage}
 \setlist{itemsep=2pt,topsep=4pt}
 \captionsetup{font=small,labelfont=bf}
 \emergencystretch=3em
@@ -144,6 +148,7 @@
 \vspace*{4cm}
 {\Huge\bfseries\textcolor{tmava}{GEN Z} \textcolor{modra}{NA TRHU PRÁCE}\par}
 \vspace{0.8cm}{\LARGE Dokumentácia ku kódu dashboardu\par}
+\vspace{0.4cm}{\Large\textcolor{modra}{\prekod{Verzia pre kontrolu kódu}{Verzia pre grafickú kontrolu}}\par}
 \vspace{2.2cm}
 {\large\textbf{Tím 6}\par\smallskip Jan Jonák\par Jozef Waldhauser\par Peter Briedoň\par}
 \vfill
@@ -157,9 +162,9 @@
 Aplikácia je interaktívny dashboard o postavení generácie Z na českom trhu práce. Má dve záložky:
 \begin{itemize}
 \item \textbf{Dotazník} porovnáva 1\,200 syntetických odpovedí za roky 2025 a 2026: ako vnímajú trh práce, ako dlho hľadali zamestnanie a čo je pre nich dôležité.
-\item \textbf{Audit} ukazuje, ako firmy reagovali na 1\,350 simulovaných životopisov uchádzačov z rôznych generácií.
+\item \textbf{Audit} ukazuje, ako firmy reagovali na 1\,350 syntetických životopisov uchádzačov z rôznych generácií.
 \end{itemize}
-Je to analytický dashboard. Používateľ si filtrami vyberie skupinu, ktorá ho zaujíma, a karty aj grafy sa prepočítajú. Určený je pre HR tímy, vedenie firiem a ľudí, ktorí sa venujú nezamestnanosti mladých.
+Je to analytický dashboard. Používateľ si filtrami vyberie skupinu, ktorá ho zaujíma, a karty aj grafy sa prepočítajú. Určený je hlavne pre mladých, ktorí hľadajú prácu. Pomôže aj náborárom, firmám a ľuďom, ktorí sa venujú nezamestnanosti mladých.
 
 \section{Pôvod dát}
 \textbf{Dáta v dashboarde sú syntetické.} Vytvoril ich Jan Jonák, ktorý vychádzal zo svojej bakalárskej práce \emph{Generace Z na trhu práce} (Unicorn Vysoká škola, 2026, \url{https://theses.unicornuniversity.net/jonak-jan}). V nej vyhodnotil dotazník od 107 respondentov z marca 2026 a rozoslal 204 životopisov 34 firmám.
@@ -179,10 +184,10 @@ Pre dashboard pripravil väčší súbor. Rok 2025 je modelový, aby sa dalo uk�
 \textbf{Typ} & \textbf{Kde} & \textbf{Prečo}\\\midrule
 Skladaný pruh do 100 \% & vplyv veku, prax, stereotypy & odpovede spolu tvoria celok\\
 Divergentný pruh & vnímanie trhu, dostupnosť príležitostí & škála od negatívnej po pozitívnu odpoveď\\
-Zoskupené stĺpce & dĺžka hľadania, počet odmietnutí, reakcie podľa generácie & porovnanie skupín vedľa seba\\
+Zoskupené stĺpce & dĺžka hľadania, počet odmietnutí, odpoveď firmy podľa generácie & porovnanie skupín vedľa seba\\
 Bodový graf & preferencie & osem položiek a zmena medzi rokmi\\
 Mapa & oslovené firmy v krajoch & údaj viazaný na miesto\\
-Heatmapa & reakcie podľa typu pozície & dve kategórie naraz\\
+Heatmapa & odpoveď firmy podľa typu pozície & dve kategórie naraz\\
 Lievik & kroky náboru & počet v každom kroku klesá\\\bottomrule
 \end{tabularx}
 
@@ -209,6 +214,7 @@ Peter Briedoň & storytelling a prezentácia\\\bottomrule
 \begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{dotaznik}\caption{Záložka Dotazník bez filtrov.}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{audit}\caption{Záložka Audit bez filtrov.}\end{figure}
 
+\prekod{}{\input{kapitola_grafika}}
 \chapter{Štruktúra aplikácie}
 \section{Súbory}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}L@{}}\toprule
@@ -240,9 +246,10 @@ Každá záložka má dva callbacky: jeden prepočíta celú záložku, druhý o
 \kod{kvantititativni\_vyzkum\_data\_2025.csv} & 400 odpovedí, 22 stĺpcov\\
 \kod{kvantititativni\_vyzkum\_data\_2026.csv} & 800 odpovedí, 22 stĺpcov\\
 \kod{audit\_cv.csv} & 1\,350 životopisov pre 225 firiem\\
-\kod{kraje.geojson} & hranice 14 krajov pre mapu\\\bottomrule
+\kod{kraje.geojson} & hranice 14 krajov pre mapu, na výšku natiahnuté o 15 \%, aby Česko nevyzeralo sploštené\\\bottomrule
 \end{tabularx}
 
+\prekod{\input{kapitola_kod}}{}
 \chapter{Popis funkcií}
 Aplikácia má 51 funkcií a nepoužíva vlastné triedy. Pri každej funkcii je jej umiestnenie, účel, parametre, návratová hodnota a príklad s dátami dashboardu. Príklady sa spúšťajú v hlavnej zložke projektu a uvedené výstupy vznikli ich skutočným spustením. Názvy funkcií a texty v kóde sú po česky, rovnako ako dashboard. Typ DataFrame znamená tabuľku \kod{pandas.DataFrame}.
 
