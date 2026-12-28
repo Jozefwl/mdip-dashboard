@@ -127,10 +127,14 @@ def registruj_callbacky(app):
         # Kdo práci zatím nehledal nebo neodpověděl, do doby hledání nepočítáme.
         hledali = vyber["delka_hledani"].dropna()
         hledali = hledali.loc[hledali != "Dosud nehledal/a"]
-        if hledali.empty:
+        # mode vrátí všechny nejčastější odpovědi, při shodě jich je víc.
+        nejcastejsi = hledali.mode()
+        if nejcastejsi.empty:
             hledani = "—"
+        elif len(nejcastejsi) > 1:
+            hledani = "více odpovědí"
         else:
-            hledani = hledali.mode().iloc[0]
+            hledani = nejcastejsi.iloc[0]
         celkem = komponenty.format_pocet(len(data.df))
         popis = (f"Rok: {rok}. Pohlaví: {pohlavi}. Věková skupina: {vekova_skupina}. "
                  f"Kraj: {kraj}. Výběr obsahuje {pocet} z {celkem} respondentů. "
