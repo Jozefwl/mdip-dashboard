@@ -171,6 +171,8 @@ Je to analytický dashboard. Používateľ si filtrami vyberie skupinu, ktorá h
 
 Pre dashboard pripravil väčší súbor. Rok 2025 je modelový, aby sa dalo ukázať porovnanie v čase. Hodnoty sa od bakalárskej práce líšia, preto ich neprezentujeme ako skutočné zistenia.
 
+Súbory s dátami sú verejne dostupné na \url{https://cdn.waldhauser.sk/data/janjonak/}. V gite nie sú, aplikácia si ich odtiaľ sťahuje pri spustení.
+
 \section{Hlavné funkcie}
 \begin{itemize}
 \item filtrovanie dát a okamžitý prepočet všetkých kariet a grafov z jedného výberu,
@@ -241,6 +243,8 @@ Súbory sa importujú len smerom nadol v tomto poradí: \kod{app.py}, záložky,
 Každá záložka má dva callbacky: jeden prepočíta celú záložku, druhý obslúži tlačidlo Export.
 
 \section{Vstupné súbory}
+Všetky štyri súbory sú na \url{https://cdn.waldhauser.sk/data/janjonak/}.
+
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{8.6cm}L@{}}\toprule
 \textbf{Súbor} & \textbf{Obsah}\\\midrule
 \kod{kvantititativni\_vyzkum\_data\_2025.csv} & 400 odpovedí, 22 stĺpcov\\
@@ -341,7 +345,7 @@ bytes b'\xef\xbb\xbfid_cv,id_firmy,rok_odeslani'
 
 \needspace{11\baselineskip}\subsection{\kod{nacti\_csv}}\label{f:dashboarddatapy:nacticsv}
 \begin{signatura}\kod{nacti\_csv(nazev)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
-Načíta CSV do tabuľky. Bunku, v ktorej sú len medzery, zmení na prázdnu hodnotu.
+Načíta CSV do tabuľky. Medzery na začiatku bunky vynechá, takže bunka, v ktorej sú len medzery, zostane prázdna.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
