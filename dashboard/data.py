@@ -124,8 +124,9 @@ def nacti_soubor(nazev):
 
 def nacti_csv(nazev):
     """Načte CSV. Buňku, ve které jsou jen mezery, bereme jako prázdnou."""
-    tabulka = pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
-    return tabulka.replace(r"^\s*$", float("nan"), regex=True)
+    # skipinitialspace vynechá mezery na začátku buňky, z mezer tak nezbude nic.
+    return pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8",
+                       skipinitialspace=True)
 
 
 def nacti_surova_data():
