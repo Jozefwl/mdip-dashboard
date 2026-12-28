@@ -25,7 +25,8 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 
 ## 3. Používateľské testovanie
 
-- [ ] Nájsť 2 až 3 ľudí mimo tímu
+- [x] Prvý človek mimo tímu (28. 12. 2026, bez zadaných úloh): preklikal obe záložky, prehľadné a zaujímavé, bez výhrad; niektoré výsledky dotazníka by pocitovo čakal iné, konkrétnu chybu nenašiel
+- [ ] Nájsť ešte 1 až 2 ľudí mimo tímu
 - [ ] Dať im úlohy: nájsť podiel negatívneho vnímania, zobraziť ženy z roku 2025, nájsť skupinu s najvyššou odozvou firiem, vrátiť filtre späť
 - [ ] Zapísať, kde zaváhali a čo povedali
 - [ ] Zapracovať pripomienky
