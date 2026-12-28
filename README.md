@@ -1,11 +1,16 @@
 # Gen Z na trhu práce
 
 Dashboard týmu 6 pro předmět MDIP Interpretace a prezentace dat (zima 2026).
-Zobrazuje výsledky dotazníkového šetření mezi respondenty generace Z z let
-2025 a 2026 a výsledky auditní studie odpovědí firem na CV.
+Má dvě záložky: odpovědi generace Z v dotazníku za roky 2025 a 2026 a audit,
+který ukazuje, jak firmy odpovídaly na zaslaná CV.
 
-Stav: obě záložky jsou hotové. Audit zatím běží nad simulovanými daty, ostrá
-data nahradí soubor `audit_cv.csv` na CDN bez změny kódu.
+**Data v obou záložkách jsou syntetická a rok 2025 je modelový.** Připravil je
+Jan Jonák podle své bakalářské práce [Generace Z na trhu práce](https://theses.unicornuniversity.net/jonak-jan)
+(Unicorn Vysoká škola, 2026). Hodnoty se od práce liší, proto dashboard ukazuje
+práci s daty, ne skutečná zjištění o trhu práce.
+
+Stav: obě záložky jsou hotové. Skutečná data lze nahrát na CDN ve stejném tvaru,
+kód se nezmění.
 
 ## Spuštění
 
@@ -35,9 +40,9 @@ Data nejsou součástí repozitáře. Aplikace je načítá z
 `https://cdn.waldhauser.sk/data/janjonak/`. Pokud soubory uložíte do složky
 `data/`, použije místní kopie a poběží i bez internetu:
 
-- `kvantititativni_vyzkum_data_2025.csv`
-- `kvantititativni_vyzkum_data_2026.csv`
-- `audit_cv.csv` (audit CV, zatím simulovaný)
+- `kvantititativni_vyzkum_data_2025.csv` (400 odpovědí, syntetická data)
+- `kvantititativni_vyzkum_data_2026.csv` (800 odpovědí, syntetická data)
+- `audit_cv.csv` (1 350 CV pro 225 firem, syntetická data)
 - `kraje.geojson` (hranice krajů pro mapu)
 
 Jinou adresu lze nastavit proměnnou prostředí `DATA_URL`.
