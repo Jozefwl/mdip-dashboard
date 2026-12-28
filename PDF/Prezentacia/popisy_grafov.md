@@ -10,7 +10,7 @@ Obrázok: `01_dotaznik_vlivu_veku.png`, skladaný pruh
 
 - **Ukazuje:** väčšinová odpoveď „áno“ je výrazná, 62 % → 74 %.
 - **Prečo tento graf:** je prehľadný a na percentá, ktoré spolu tvoria celok, je to dobrá voľba.
-- **Využitie:** HR vidí, že mladí považujú vek za prekážku pri prijatí.
+- **Využitie:** HR vidí, že podľa väčšiny mladých vek ovplyvňuje prijatie.
 
 ### 2. Vnímanie trhu práce
 Obrázok: `02_dotaznik_vnimani.png`, divergentný pruh
@@ -66,7 +66,7 @@ Obrázok: `08_dotaznik_preferenci.png`, bodový graf
 ### 9. Oslovené firmy v krajoch
 Obrázok: `09_audit_mapy.png`, mapa
 
-- **Ukazuje:** najviac firiem je v Moravskoslezskom kraji (25), najmenej v Karlovarskom (5).
+- **Ukazuje:** najviac firiem je v Moravskosliezskom kraji (25), najmenej v Karlovarskom (5).
 - **Prečo tento graf:** údaj sa viaže na miesto. Tmavšia farba znamená viac firiem, čo je intuitívne.
 - **Využitie:** vidno, kde je vzorka malá a treba opatrnosť.
 
