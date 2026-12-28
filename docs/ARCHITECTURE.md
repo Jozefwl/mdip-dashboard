@@ -368,7 +368,8 @@ written into `docs/PRUZKUM_DAT.md` and drive the rules in `vycisti_data()`.
     rows as CSV (`dcc.send_string`, original header names, UTF-8 with BOM
     so Excel opens the Czech characters correctly).
 - **Resetovat filtry** is a link to `/` styled as a button. Reloading the page resets
-  every filter. It needs no callback.
+  every filter. It needs no callback. The open tab stays open (`persistence` on
+  `dcc.Tabs`, kept for the browser session).
 - Component ids are prefixed with the tab name (`dotaznik-rok`,
   `dotaznik-graf-vnimani`) so the Audit tab can reuse filter names later.
 

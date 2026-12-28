@@ -47,7 +47,10 @@ if data_nactena:
     # Obsah obou záložek je přímo v dcc.Tab. Přepínání nepotřebuje callback.
     # Tlačítka záložek stojí vpravo nahoře vedle nadpisu jako v návrhu.
     # mobile_breakpoint=0 je nechá vedle sebe i na mobilu.
-    obsah = dcc.Tabs(id="zalozky", value="dotaznik", mobile_breakpoint=0, children=[
+    # Resetovat filtry načte stránku znovu. Díky persistence si prohlížeč pamatuje
+    # otevřenou záložku, dokud okno nezavřeme, a uživatel po resetu zůstane na ní.
+    obsah = dcc.Tabs(id="zalozky", value="dotaznik", mobile_breakpoint=0,
+                     persistence=True, persistence_type="session", children=[
         dcc.Tab(label="DOTAZNÍK", value="dotaznik",
                 style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
                 children=dotaznik.vytvor_layout()),
