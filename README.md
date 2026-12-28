@@ -14,22 +14,26 @@ kód se nezmění.
 
 ## Spuštění
 
-Potřebujete Python 3.12.
+Potřebujete Python 3.12 a připojení k internetu. Příkazy spouštějte ve složce,
+kde je `app.py`.
+
+### Linux
 
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
 ```
 
-```bash
-.venv\Scripts\activate
-```
+Pokud na Ubuntu nebo Debianu první příkaz selže, nainstalujte balík
+`python3.12-venv`.
 
-```bash
-pip install -r requirements.txt
-```
+### Windows (PowerShell)
 
-```bash
-python app.py
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app.py
 ```
 
 Dashboard poběží na http://127.0.0.1:8050. Po úpravě kódu Stop a znovu Run.
