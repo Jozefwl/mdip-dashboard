@@ -251,7 +251,7 @@ PORADI_GENERACI = ["Gen Y", "Gen Z práce", "Gen Z brigády"]
 # Kam na mapě napsat číslo kraje (zeměpisná délka, šířka). Středočeský kraj
 # obklopuje Prahu, proto jeho popisek posouváme na jihovýchod od ní.
 POLOHY_POPISKU = {
-    "Hlavní město Praha": (14.47, 50.06), "Středočeský": (14.85, 49.80),
+    "Hlavní město Praha": (14.47, 50.06), "Středočeský": (14.98, 49.72),
     "Jihočeský": (14.45, 49.05), "Plzeňský": (13.20, 49.55),
     "Karlovarský": (12.75, 50.20), "Ústecký": (13.85, 50.55),
     "Liberecký": (15.00, 50.75), "Královéhradecký": (15.80, 50.40),
