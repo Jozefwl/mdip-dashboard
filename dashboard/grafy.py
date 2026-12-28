@@ -69,9 +69,10 @@ def osa_procent(nejvyssi_podil):
     Když podíl v malé skupině přeleze 60 %, ukážeme celou škálu 0-100,
     protože oříznutý sloupec by lhal víc než větší osa.
     """
+    konec_osy = 60
     if nejvyssi_podil > 60:
-        return dict(range=[0, 100], dtick=20, ticksuffix=" %", title_text="")
-    return dict(range=[0, 60], dtick=20, ticksuffix=" %", title_text="")
+        konec_osy = 100
+    return dict(range=[0, konec_osy], dtick=20, ticksuffix=" %", title_text="")
 
 
 def uprav_osu_roku(fig):
@@ -126,17 +127,24 @@ def vytvor_graf_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nad
     for odpoved in kladne:
         vrstvy.append((odpoved, 1))
 
+    # 2. Každou vrstvu nakreslíme a přičteme k délce pruhu na její straně.
     fig = go.Figure()
+    delka_vlevo = 0
+    delka_vpravo = 0
     for odpoved, nasobek in vrstvy:
-        cast = podily.loc[podily["odpoved"] == odpoved]
-        # Střední odpověď má dvě vrstvy, v legendě i v popisku ji ale chceme jen jednou.
+        cast = podily.loc[podily["odpoved"] == odpoved].set_index("rok")
+        if nasobek < 0:
+            delka_vlevo = delka_vlevo + cast["podil"] * -nasobek
+        else:
+            delka_vpravo = delka_vpravo + cast["podil"] * nasobek
         # Číslo v pruhu je vždy podíl celé odpovědi, součet v řádku je 100 %.
-        # Pořadí v legendě určuje legendrank, ne pořadí přidání.
         popisky = [f"{podil:.0f} %" for podil in cast["podil"]]
+        # Střední odpověď má dvě vrstvy, číslo i položku v legendě ale jen jednou.
         if nasobek == -0.5:
             popisky = None
+        # Pořadí v legendě určuje legendrank, ne pořadí přidání.
         fig.add_trace(go.Bar(
-            x=cast["podil"] * nasobek, y=cast["rok"], orientation="h", name=odpoved,
+            x=cast["podil"] * nasobek, y=cast.index, orientation="h", name=odpoved,
             marker_color=styl.BARVY_SKALY[odpoved], legendgroup=odpoved,
             legendrank=poradi.index(odpoved), showlegend=nasobek != 0.5,
             text=popisky, textposition="inside", textangle=0,
@@ -145,17 +153,10 @@ def vytvor_graf_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nad
             hovertemplate=odpoved + "<br>%{y}: %{customdata:.1f} %<extra></extra>",
         ))
 
-    # 2. Osa má pevný rozsah 80 % na obě strany. Rozšíříme ji jen tehdy,
+    # 3. Osa má pevný rozsah 80 % na obě strany. Rozšíříme ji jen tehdy,
     # když by se do ní pruh malé skupiny nevešel.
-    zaporna_strana = podily.loc[podily["odpoved"].isin(zaporne)].groupby("rok")["podil"].sum()
-    kladna_strana = podily.loc[podily["odpoved"].isin(kladne)].groupby("rok")["podil"].sum()
-    polovina_stredu = 0
-    if stredni is not None:
-        polovina_stredu = podily.loc[podily["odpoved"] == stredni].set_index("rok")["podil"] / 2
-    nejdelsi_strana = max((zaporna_strana + polovina_stredu).max(),
-                          (kladna_strana + polovina_stredu).max())
     rozsah = 80
-    if nejdelsi_strana > 80:
+    if delka_vlevo.max() > 80 or delka_vpravo.max() > 80:
         rozsah = 100
     fig.update_layout(title=nadpis, barmode="relative")
     # Vlevo od nuly jsou hodnoty na ose se znaménkem minus.
@@ -323,10 +324,8 @@ def vytvor_graf_preferenci(data):
     fig.update_layout(title=nadpis)
     fig.update_xaxes(range=[0, 100], dtick=20, ticksuffix=" %", title_text="")
     fig.update_yaxes(categoryorder="array", categoryarray=poradi, autorange="reversed",
-                     ticksuffix="  ", title_text="")
-    uprav_graf(fig, vyska=400)
-    fig.update_yaxes(showgrid=False)
-    return fig
+                     ticksuffix="  ", title_text="", showgrid=False)
+    return uprav_graf(fig, vyska=400)
 
 
 # Grafy záložky Audit. Data auditu jsou zatím simulovaná.
@@ -356,8 +355,8 @@ def vytvor_graf_mapy(data):
         else:
             barvy_cisel.append(styl.TMAVA)
     fig.add_trace(go.Scattergeo(
-        lon=[POLOHY_POPISKU[k][0] for k in firmy.index],
-        lat=[POLOHY_POPISKU[k][1] for k in firmy.index],
+        lon=[POLOHY_POPISKU[kraj][0] for kraj in firmy.index],
+        lat=[POLOHY_POPISKU[kraj][1] for kraj in firmy.index],
         text=firmy.astype(str), mode="text", hoverinfo="skip",
         textfont=dict(size=15, family="Arial Black, Arial", color=barvy_cisel),
         showlegend=False,
@@ -404,7 +403,8 @@ def vytvor_graf_reakci_pozice(data):
         return prazdny_graf(nadpis)
     tabulka = miry.pivot(index="typ_pozice", columns="generace", values="mira")
     # Jen generace, které jsou ve výběru. Prázdné buňky by ukázaly samotný znak %.
-    tabulka = tabulka[[g for g in PORADI_GENERACI if g in tabulka.columns]]
+    generace = [nazev for nazev in PORADI_GENERACI if nazev in tabulka.columns]
+    tabulka = tabulka[generace]
     fig = go.Figure(go.Heatmap(
         z=tabulka.values, x=tabulka.columns, y=tabulka.index,
         # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu,
@@ -415,12 +415,9 @@ def vytvor_graf_reakci_pozice(data):
         hovertemplate="%{y}, %{x}<br>Firma odpověděla na %{z:.1f} % CV<extra></extra>",
     ))
     fig.update_layout(title=nadpis)
-    fig.update_yaxes(ticksuffix="  ", title_text="")
-    fig.update_xaxes(title_text="", side="bottom")
-    uprav_graf(fig)
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(showgrid=False)
-    return fig
+    fig.update_yaxes(ticksuffix="  ", title_text="", showgrid=False)
+    fig.update_xaxes(title_text="", side="bottom", showgrid=False)
+    return uprav_graf(fig)
 
 
 # Účel: kolik CV prošlo jednotlivými kroky náboru, zvlášť pro každou generaci.
@@ -434,7 +431,7 @@ def vytvor_graf_trychtyre(data):
     if data.empty:
         return prazdny_graf(nadpis)
     kroky = ["Odeslaná CV", "Reakce na CV", "Pozvání na pohovor", "Nabídka práce"]
-    generace = [g for g in PORADI_GENERACI if g in set(data["generace"])]
+    generace = [nazev for nazev in PORADI_GENERACI if nazev in data["generace"].unique()]
     fig = make_subplots(rows=1, cols=len(generace), shared_yaxes=True,
                         subplot_titles=generace, horizontal_spacing=0.03)
     for i, nazev in enumerate(generace, start=1):
@@ -452,8 +449,6 @@ def vytvor_graf_trychtyre(data):
                           "<br>%{percentInitial:.1%} odeslaných<extra></extra>",
         ), row=1, col=i)
     fig.update_layout(title=nadpis)
-    fig.update_yaxes(ticksuffix="  ", title_text="")
-    uprav_graf(fig, vyska=400)
-    fig.update_xaxes(showgrid=False, visible=False)
-    fig.update_yaxes(showgrid=False)
-    return fig
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(ticksuffix="  ", title_text="", showgrid=False)
+    return uprav_graf(fig, vyska=400)
