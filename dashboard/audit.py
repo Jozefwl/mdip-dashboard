@@ -114,7 +114,13 @@ def registruj_callbacky(app):
         if neuplna_cv > 0:
             popis += (f" Neúplná CV: {neuplna_cv}, nepočítáme je tam, "
                       f"kde jim údaj chybí.")
-        upozorneni = komponenty.upozorni_na_vzorek(len(vyber), "CV")
+        # Graf dělí CV podle generace a pohlaví, proto rozhoduje nejmenší skupina.
+        nejmensi_skupina = 0
+        velikosti = vyber.groupby(["generace", "pohlavi"]).size()
+        if not velikosti.empty:
+            nejmensi_skupina = velikosti.min()
+        upozorneni = komponenty.upozorni_na_vzorek(
+            nejmensi_skupina, "CV v nejmenší skupině podle generace a pohlaví")
         return (
             grafy.vytvor_graf_mapy(vyber),             # 1: audit-graf-mapy.figure
             grafy.vytvor_graf_reakci_generace(vyber),  # 2: audit-graf-generace.figure
@@ -128,7 +134,7 @@ def registruj_callbacky(app):
             upozorneni,                                # 10: audit-upozorneni.children
         )
 
-    # Export stáhne vybraná CV ve stejném tvaru jako soubor audit_cv.csv.
+    # Export stáhne vybraná CV jen se sloupci, které dashboard používá.
     @app.callback(
         Output("audit-stazeni", "data"),
         Input("audit-export", "n_clicks"),
