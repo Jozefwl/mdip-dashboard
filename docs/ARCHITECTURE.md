@@ -103,10 +103,11 @@ Interactivity
 - Filtering changes which respondents are included, and every card and chart
   reacts to the same selection. The selection description under the filters
   always says what is currently shown and how many respondents it covers.
-- Zoom and pan are for dense scatter plots and maps. On bar charts with a few
-  categories they only let the user break the axis by accident, so they are
-  switched off on the Dotazník sheet (`config` of `dcc.Graph`). They return
-  for the map on the Audit sheet.
+- Zoom and pan are for dense scatter plots. On bar charts with a few categories
+  they only let the user break the axis by accident, so they are switched off
+  (`fixedrange` and `dragmode` in `uprav_graf`). They are off for the map too:
+  the mouse wheel shrank it instead of scrolling the page and there is no
+  button to get the original view back.
 - Main values must be readable without hovering. Hover adds precision, it does
   not carry the message.
 

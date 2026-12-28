@@ -42,8 +42,10 @@ def uprav_graf(fig, vyska=360):
         uniformtext=dict(minsize=11, mode="hide"),
         legend=dict(orientation="h", x=1, xanchor="right", y=1.12, title_text=""),
     )
-    # Mřížka jen na ose hodnot. Zoom a posun u sloupcových grafů vypínáme,
-    # jinak si uživatel může omylem "rozbít" osu (viz docs/ARCHITECTURE.md).
+    # Mřížka jen na ose hodnot. Zoom a posun vypínáme, jinak si uživatel může
+    # omylem "rozbít" osu (viz docs/ARCHITECTURE.md). Mapa osy nemá, u ní
+    # tažení myší vypíná dragmode a kolečko scrollZoom v komponenty.py.
+    fig.update_layout(dragmode=False)
     fig.update_xaxes(gridcolor=styl.MRIZKA, fixedrange=True)
     fig.update_yaxes(gridcolor=styl.MRIZKA, fixedrange=True)
     return fig
@@ -172,7 +174,7 @@ def vytvor_graf_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nad
     return fig
 
 
-# Účel: kolik respondentů si myslí, že jim věk brání v přijetí.
+# Účel: kolik respondentů si myslí, že věk ovlivňuje přijetí.
 # Tři odpovědi tvoří celek, proto skládaný pruh do 100 %.
 def vytvor_graf_vlivu_veku(data):
     """Skládaný pruh s podíly Ano, Nevím a Ne pro každý rok."""

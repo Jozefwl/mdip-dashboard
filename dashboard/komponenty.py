@@ -52,7 +52,8 @@ def vytvor_ramecek_grafu(id_grafu, flex="1 1 460px"):
     # dcc.Loading ukáže točící se kolečko, dokud callback nevrátí nový graf.
     # Krátké čekání (delay_show v milisekundách) přeskočí, aby stránka neblikala.
     # Lištu nástrojů Plotly nezobrazujeme, na mobilu zakrývala nadpis grafu.
-    graf = dcc.Graph(id=id_grafu, config={"displayModeBar": False})
+    # Kolečko myši má nad mapou posouvat stránku, ne měnit velikost mapy (scrollZoom).
+    graf = dcc.Graph(id=id_grafu, config={"displayModeBar": False, "scrollZoom": False})
     return html.Div(dcc.Loading(graf, color=styl.MODRA, delay_show=200),
                     style={**styl.STYL_RAMECKU, "flex": flex})
 
