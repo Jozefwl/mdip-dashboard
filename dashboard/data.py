@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import time
+from http.client import HTTPException
 from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -32,8 +33,8 @@ SOUBOR_KRAJU = "kraje.geojson"
 # CDN odmítá výchozí hlavičku Pythonu "Python-urllib/3.12" (vrací 403),
 # proto se představujeme vlastním názvem.
 HLAVICKY = {"User-Agent": "mdip-dashboard/1.0"}
-# Krátký výpadek CDN zkusíme přečkat. Všechny pokusy se musí vejít do 60 sekund,
-# po kterých gunicorn neodpovídající proces ukončí (viz Dockerfile).
+# Krátký výpadek CDN zkusíme přečkat. Pokusy o jeden soubor trvají nejvýše 34 sekund,
+# po 60 sekundách by gunicorn neodpovídající proces ukončil (viz Dockerfile).
 POCET_POKUSU = 3
 LIMIT_SEKUND = 10
 PAUZA_SEKUND = 2
@@ -113,8 +114,9 @@ def nacti_soubor(nazev):
         try:
             with urlopen(pozadavek, timeout=LIMIT_SEKUND) as odpoved:
                 return odpoved.read()
-        except OSError as chyba:
-            # OSError zahrnuje nedostupný server, vypršení času i chybu 404 nebo 503.
+        except (OSError, HTTPException) as chyba:
+            # OSError zahrnuje nedostupný server, vypršení času i chybu 404 nebo 503,
+            # HTTPException stahování přerušené uprostřed souboru.
             print(f"{nazev}: pokus {pokus} z {POCET_POKUSU} selhal: {chyba}", file=sys.stderr)
             if pokus < POCET_POKUSU:
                 time.sleep(PAUZA_SEKUND)
@@ -123,14 +125,15 @@ def nacti_soubor(nazev):
 
 
 def nacti_csv(nazev):
-    """Načte CSV. Buňku, ve které jsou jen mezery, bereme jako prázdnou."""
-    # skipinitialspace vynechá mezery na začátku buňky, z mezer tak nezbude nic.
-    return pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8",
-                       skipinitialspace=True)
+    """Načte CSV bez mezer okolo textů. Buňku, kde jsou jen mezery, bereme jako prázdnou."""
+    tabulka = pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
+    for sloupec in tabulka.select_dtypes("object").columns:
+        tabulka[sloupec] = tabulka[sloupec].str.strip()
+    return tabulka.replace("", None)
 
 
 def nacti_surova_data():
-    """Načte oba soubory tak, jak jsou, a spojí je pod sebe. Nic nečistí."""
+    """Načte oba soubory a spojí je pod sebe. Odpovědi nečistí."""
     casti = []
     for nazev in SOUBORY_DAT:
         cast = nacti_csv(nazev)
@@ -278,6 +281,10 @@ def vycisti_audit(surova):
     if nezname:
         raise ValueError(f"Neznámá generace v datech auditu: {', '.join(sorted(nezname))}")
     audit["generace"] = audit["generace"].map(GENERACE)
+    # Kraj s jiným názvem by z mapy zmizel, i když ho karta s počtem firem započítá.
+    nezname = set(audit["kraj"].dropna()) - set(POLOHY_POPISKU)
+    if nezname:
+        raise ValueError(f"Neznámý kraj v datech auditu: {', '.join(sorted(nezname))}")
     return audit
 
 

@@ -50,20 +50,14 @@ if __name__ == "__main__":
         print(f"\n{sloupec}:")
         print(surova[sloupec].value_counts().to_string())
 
-    # Mezery na začátku odpovědí vynechá už nacti_csv, zbývají ty na konci.
-    nadpis("5. Mezery na konci odpovědí")
-    for sloupec in surova.select_dtypes("object").columns:
-        pocet = surova[sloupec].str.endswith(" ", na=False).sum()
-        print(f"{sloupec}: {pocet}")
-
-    nadpis("6. Duplicitní ID respondentů")
+    nadpis("5. Duplicitní ID respondentů")
     print(surova["ID RESPONDENTA"].duplicated().sum())
 
-    nadpis("7. Věk = rok šetření − rok narození")
+    nadpis("6. Věk = rok šetření − rok narození")
     rozdil = surova["ROK ŠETŘENÍ"] - surova["ROK NAROZENÍ"] - surova["VĚK V ROCE ŠETŘENÍ"]
     print(f"Řádků, kde to nesedí: {(rozdil != 0).sum()}")
 
-    nadpis("8. Věková skupina odpovídá roku narození")
+    nadpis("7. Věková skupina odpovídá roku narození")
     od = surova["VĚKOVÁ SKUPINA"].str[:4].astype(int)
     do = surova["VĚKOVÁ SKUPINA"].str[-4:].astype(int)
     mimo = ~surova["ROK NAROZENÍ"].between(od, do)
