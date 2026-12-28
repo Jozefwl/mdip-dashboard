@@ -1,0 +1,294 @@
+% Snímky obrazovky s popismi. Preklad: latexmk -xelatex snimky_popisy.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{fontspec,polyglossia}
+\setdefaultlanguage{slovak}
+\setmainfont{Arial}\setsansfont{Arial}\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{xcolor,graphicx,needspace,titlesec,fancyhdr,enumitem,parskip}
+\definecolor{tmava}{HTML}{1C3D6E}\definecolor{modra}{HTML}{2EA3DC}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Gen Z na trhu práce: snímky obrazovky},pdfauthor={Jan Jonák, Jozef Waldhauser, Peter Briedoň}}
+\graphicspath{{obrazky/}{../Prezentacia/obrazky/}}
+\titleformat{\section}{\LARGE\bfseries\color{tmava}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{tmava}}{}{0em}{}
+\setlist{itemsep=1pt,topsep=3pt}\setlength{\headheight}{15pt}\emergencystretch=3em
+\pagestyle{fancy}\fancyhf{}\lhead{\small Gen Z na trhu práce}\rhead{\small Snímky obrazovky}\cfoot{\thepage}
+\begin{document}
+\begin{titlepage}\vspace*{4cm}
+{\Huge\bfseries\textcolor{tmava}{GEN Z} \textcolor{modra}{NA TRHU PRÁCE}\par}
+\vspace{0.8cm}{\LARGE Snímky obrazovky s popismi\par}\vspace{2.2cm}
+{\large\textbf{Tím 6}\par\smallskip Jan Jonák\par Jozef Waldhauser\par Peter Briedoň\par}\vfill
+{\large MDIP Interpretace a prezentace dat\par zima 2026\par}\end{titlepage}
+\setcounter{page}{2}\tableofcontents
+\section*{Ako snímky čítať}
+Dokument má 27 snímok. Ku každej je napísané, čo zobrazuje, ako údaje chápať a načo ich môže využiť cieľová skupina: hlavne mladí, ktorí hľadajú prácu, potom náborári a ľudia, ktorí riešia nezamestnanosť mladých. Pod nadpisom je názov súboru so snímkou.
+
+\textbf{Dáta sú syntetické a rok 2025 je modelový.} Interpretácie hovoria o dátach v dashboarde, nie o skutočnom trhu práce. Percentá so šípkou sú v poradí 2025 $\rightarrow$ 2026. Skupina „Gen Z s praxou“ má v grafoch popis „Gen Z práce“ a „Gen Z s brigádami“ popis „Gen Z brigády“.
+\clearpage
+\section{Celé záložky}
+\needspace{16\baselineskip}\subsection*{Celá záložka Dotazník}
+{\small Súbor: \texttt{13\_zalozka\_dotaznik.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{13_zalozka_dotaznik}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} celá záložka bez filtrov: filtre, štyri karty a osem grafov za roky 2025 a 2026.
+\item \textbf{Interpretácia:} trh práce vníma negatívne 45,0 \% z 1 200 respondentov a nedostatok príležitostí uvádza 64,8 \%. Najčastejšia doba hľadania je 1–3 mesiace.
+\item \textbf{Využitie:} uchádzač získa rýchly prehľad v kartách a podrobnosti nájde v grafoch pod nimi.
+\end{itemize}
+
+\clearpage
+\subsection*{Celá záložka Audit}
+{\small Súbor: \texttt{14\_zalozka\_audit.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{14_zalozka_audit}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} celá záložka bez filtrov: päť filtrov, štyri karty, mapa, stĺpcový graf, heatmapa a lieviky.
+\item \textbf{Interpretácia:} firmy odpovedali na 24,8 \% z 1 350 životopisov a na pohovor pozvali pri 15,6 \%. Najčastejšie odpovedali generácii Y.
+\item \textbf{Využitie:} uchádzač vidí, komu firmy odpovedajú častejšie, náborár, v ktorom kroku uchádzači odpadávajú.
+\end{itemize}
+\clearpage
+\section{Filtre, tlačidlá a karty}
+\needspace{16\baselineskip}\subsection*{Filtre a tlačidlá v Dotazníku}
+{\small Súbor: \texttt{15\_filtre\_dotaznik.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{15_filtre_dotaznik}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} filtre Rok, Pohlaví, Věková skupina a Kraj, tlačidlá Resetovat filtry a Export a veta o výbere.
+\item \textbf{Interpretácia:} nič nie je vyfiltrované, výber obsahuje všetkých 1 200 respondentov. Veta pod filtrami to potvrdzuje slovami.
+\item \textbf{Využitie:} používateľ stále vie, ktorú skupinu si prezerá a koľko ľudí v nej je.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Filtre a tlačidlá v Audite}
+{\small Súbor: \texttt{16\_filtre\_audit.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{16_filtre_audit}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} filtre Rok, Kraj, Generace, Pohlaví a Typ pozice a rovnaké dve tlačidlá.
+\item \textbf{Interpretácia:} výber obsahuje 1 350 životopisov od 225 firiem, teda celý audit.
+\item \textbf{Využitie:} uchádzač si nastaví profil podobný svojmu a zistí, ako naň firmy reagovali.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Karty Dotazníka}
+{\small Súbor: \texttt{17\_karty\_dotaznik.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{17_karty_dotaznik}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} štyri hlavné čísla. Modré karty sú počet a doba hľadania, žltá a červená zvýrazňujú negatívne vnímanie a nedostatok príležitostí.
+\item \textbf{Interpretácia:} nedostatok príležitostí (64,8 \%) uvádza viac ľudí než negatívne vnímanie trhu (45,0 \%).
+\item \textbf{Využitie:} hlavný výsledok je jasný za pár sekúnd, bez čítania grafov.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Karty Auditu}
+{\small Súbor: \texttt{18\_karty\_audit.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{18_karty_audit}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} počet firiem, odoslané životopisy, miera odozvy a pozvania na pohovor.
+\item \textbf{Interpretácia:} na tri štvrtiny životopisov firma neodpovedala, odozva je 24,8 \%.
+\item \textbf{Využitie:} uchádzač vidí, že chýbajúca odpoveď je v týchto dátach najčastejší výsledok.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Otvorený filter Kraj}
+{\small Súbor: \texttt{19\_otvoreny\_filter.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{19_otvoreny_filter}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} rozbalený zoznam krajov s vyhľadávaním. Prvá voľba je vždy „Všechny“.
+\item \textbf{Interpretácia:} zoznam sa tvorí z načítaných dát, takže ponúka len kraje, ktoré v nich sú.
+\item \textbf{Využitie:} kraj sa dá vybrať zo zoznamu alebo nájsť napísaním časti názvu.
+\end{itemize}
+\clearpage
+\section{Jednotlivé grafy}
+\needspace{16\baselineskip}\subsection*{Ovplyvňuje vek šancu na prijatie?}
+{\small Súbor: \texttt{01\_dotaznik\_vlivu\_veku.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{01_dotaznik_vlivu_veku}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} skladaný pruh zo záložky Dotazník.
+\item \textbf{Interpretácia:} väčšinová odpoveď „áno“ je výrazná, 62 \% $\rightarrow$ 74 \%.
+\item \textbf{Prečo tento graf:} je prehľadný a na percentá, ktoré spolu tvoria celok, je to dobrá voľba.
+\item \textbf{Využitie:} HR vidí, že mladí považujú vek za prekážku pri prijatí.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Vnímanie trhu práce}
+{\small Súbor: \texttt{02\_dotaznik\_vnimani.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{02_dotaznik_vnimani}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} divergentný pruh zo záložky Dotazník.
+\item \textbf{Interpretácia:} negatívne odpovede prevažujú nad pozitívnymi. Negatívnych je 38 \% $\rightarrow$ 48 \%, pozitívnych 14 \% $\rightarrow$ 11 \%.
+\item \textbf{Prečo tento graf:} hneď vidno, na ktorú stranu sa odpovede klonia a že najčastejšia je neutrálna odpoveď (48 \% $\rightarrow$ 40 \%).
+\item \textbf{Využitie:} zobrazenie celkovej nálady mladých voči trhu práce.
+\end{itemize}
+\clearpage
+
+\needspace{16\baselineskip}\subsection*{Doba hľadania zamestnania}
+{\small Súbor: \texttt{03\_dotaznik\_delky\_hledani.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{03_dotaznik_delky_hledani}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} zoskupené vodorovné stĺpce zo záložky Dotazník.
+\item \textbf{Interpretácia:} najčastejšie 1–3 mesiace, 39,0 \% $\rightarrow$ 33,9 \%. Viac než pol roka hľadalo 14,2 \% $\rightarrow$ 18,3 \%.
+\item \textbf{Prečo tento graf:} porovnáva dáta z dvoch rokov vedľa seba a dlhé názvy odpovedí sa dobre čítajú.
+\item \textbf{Využitie:} uchádzač vidí, ako sa doba hľadania líši medzi dvoma rokmi.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Počet odmietnutí}
+{\small Súbor: \texttt{04\_dotaznik\_odmitnuti.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{04_dotaznik_odmitnuti}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} zoskupené zvislé stĺpce zo záložky Dotazník.
+\item \textbf{Interpretácia:} najčastejšie 1–3 odmietnutia, 37,3 \% $\rightarrow$ 35,4 \%. Bez odmietnutia je len 15,0 \% $\rightarrow$ 14,4 \%.
+\item \textbf{Prečo tento graf:} ukazuje rozdelenie od najmenšieho počtu po najväčší.
+\item \textbf{Využitie:} uchádzač zistí, čo má čakať: odmietnutie je bežná súčasť hľadania.
+\end{itemize}
+\clearpage
+
+\needspace{16\baselineskip}\subsection*{Prax pri juniorských pozíciách}
+{\small Súbor: \texttt{05\_dotaznik\_praxe.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{05_dotaznik_praxe}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} skladaný pruh zo záložky Dotazník.
+\item \textbf{Interpretácia:} s požiadavkou na prax sa stretlo 46 \% $\rightarrow$ 51 \%.
+\item \textbf{Prečo tento graf:} nahradil koláčový graf, v ktorom sa percentá porovnávajú ťažko. Dĺžky pruhov sa porovnávajú ľahšie.
+\item \textbf{Využitie:} firmy môžu prehodnotiť požiadavky na juniorov, mladí vidia, že prax sa im oplatí získať včas.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Dostupnosť príležitostí}
+{\small Súbor: \texttt{06\_dotaznik\_dostupnosti.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{06_dotaznik_dostupnosti}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} divergentný pruh zo záložky Dotazník.
+\item \textbf{Interpretácia:} príležitostí je málo podľa 59 \% $\rightarrow$ 68 \% respondentov.
+\item \textbf{Prečo tento graf:} škála od „nie“ po „áno“ nemá stred, preto vidno dve jasné strany. Roky sa dajú ľahko porovnať.
+\item \textbf{Využitie:} podnet pre tých, čo riešia nezamestnanosť mladých, a nastavenie očakávaní uchádzačov.
+\end{itemize}
+\clearpage
+
+\needspace{16\baselineskip}\subsection*{Stereotypy a predsudky}
+{\small Súbor: \texttt{07\_dotaznik\_stereotypu.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{07_dotaznik_stereotypu}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} skladaný pruh zo záložky Dotazník.
+\item \textbf{Interpretácia:} stretlo sa s nimi 62 \% $\rightarrow$ 70 \%.
+\item \textbf{Prečo tento graf:} dve odpovede tvoria celok a graf je prehľadný.
+\item \textbf{Využitie:} argument pre školenie náborárov, aby vedeli, čomu sa vyvarovať.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Preferencie Gen Z}
+{\small Súbor: \texttt{08\_dotaznik\_preferenci.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{08_dotaznik_preferenci}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} bodový graf zo záložky Dotazník.
+\item \textbf{Interpretácia:} najdôležitejšia je mzda (83 \% $\rightarrow$ 90 \%) a benefity (85 \% $\rightarrow$ 86 \%), najmenej home office (19 \% $\rightarrow$ 24 \%).
+\item \textbf{Prečo tento graf:} osem položiek a zmena medzi rokmi v jednom pohľade, jednoduché porovnanie.
+\item \textbf{Využitie:} firma vie, čo zdôrazniť v inzeráte.
+\end{itemize}
+\clearpage
+
+\needspace{16\baselineskip}\subsection*{Oslovené firmy v krajoch}
+{\small Súbor: \texttt{09\_audit\_mapy.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.92\linewidth,height=0.235\textheight,keepaspectratio]{09_audit_mapy}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} mapa zo záložky Audit.
+\item \textbf{Interpretácia:} najviac firiem je v Moravskoslezskom kraji (25), najmenej v Karlovarskom (5).
+\item \textbf{Prečo tento graf:} údaj sa viaže na miesto. Tmavšia farba znamená viac firiem, čo je intuitívne.
+\item \textbf{Využitie:} vidno, kde je vzorka malá a treba opatrnosť.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Odpoveď firmy podľa generácie}
+{\small Súbor: \texttt{10\_audit\_generace.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{10_audit_generace}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} zoskupené zvislé stĺpce zo záložky Audit.
+\item \textbf{Interpretácia:} na koľko percent životopisov firma odpovedala. Najviac pri Gen Y (muži 40 \%, ženy 45 \%), najmenej pri Gen Z s praxou (6 \% a 9 \%).
+\item \textbf{Prečo tento graf:} porovnáva generácie aj pohlavie naraz.
+\item \textbf{Využitie:} HR môže skontrolovať, či neznevýhodňuje mladých.
+\end{itemize}
+\clearpage
+
+\needspace{16\baselineskip}\subsection*{Odpoveď firmy podľa typu pozície}
+{\small Súbor: \texttt{11\_audit\_pozice.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.6\linewidth,height=0.235\textheight,keepaspectratio]{11_audit_pozice}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} heatmapa zo záložky Audit.
+\item \textbf{Interpretácia:} na koľko percent životopisov firma odpovedala. Gen Z s brigádami uspela viac v administratíve (36 \%) než pri manuálnej práci (11 \%).
+\item \textbf{Prečo tento graf:} dve kategórie naraz, tmavšia farba znamená viac odpovedí.
+\item \textbf{Využitie:} uchádzač vidí, kde má väčšiu šancu na odpoveď.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Lievik náboru}
+{\small Súbor: \texttt{12\_audit\_trychtyre.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.92\linewidth,height=0.235\textheight,keepaspectratio]{12_audit_trychtyre}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} tri lieviky zo záložky Audit.
+\item \textbf{Interpretácia:} zo 450 životopisov viedlo k ponuke práce 44 pri Gen Y, 25 pri Gen Z s brigádami a 8 pri Gen Z s praxou.
+\item \textbf{Prečo tento graf:} počet v každom kroku klesá a je vidno, koľko životopisov sa dostane až k ponuke práce.
+\item \textbf{Využitie:} firma vidí, v ktorom kroku uchádzačov stráca, a uchádzači vidia, akú majú šancu získať ponuku.
+\end{itemize}
+\clearpage
+\section{Ukážky interakcií}
+\needspace{16\baselineskip}\subsection*{Pred použitím filtra}
+{\small Súbor: \texttt{20\_pred\_filtrom.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{20_pred_filtrom}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} Dotazník so všetkými respondentmi. V grafoch sú oba roky.
+\item \textbf{Interpretácia:} výber má 1 200 ľudí, negatívne vnímanie je 45,0 \% a nedostatok príležitostí 64,8 \%.
+\item \textbf{Využitie:} východiskový stav, s ktorým sa dá porovnať vybraná skupina.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Po použití filtra: ženy v roku 2025}
+{\small Súbor: \texttt{21\_po\_filtri.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{21_po_filtri}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} ten istý pohľad po výbere Rok 2025 a Pohlaví Žena. Zmenili sa karty, grafy aj veta pod filtrami, os zostala rovnaká.
+\item \textbf{Interpretácia:} zostalo 191 respondentiek. Nedostatok príležitostí je 52,9 \% namiesto 64,8 \%, negatívne vnímanie 43,5 \% namiesto 45,0 \%. Keďže sa zmenil rok aj pohlavie, nedá sa povedať, čo z toho rozdiel spôsobilo.
+\item \textbf{Využitie:} uchádzačka si pozrie skupinu, ktorá je jej podobná.
+\end{itemize}
+
+\clearpage
+\subsection*{Audit po výbere skupiny Gen Z brigády}
+{\small Súbor: \texttt{22\_audit\_po\_filtri.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{22_audit_po_filtri}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} záložka Audit po výbere Generace: Gen Z brigády. Lievik, stĺpce aj karty patria len tejto skupine.
+\item \textbf{Interpretácia:} zo 450 životopisov firmy odpovedali na 110 (24,4 \%), na pohovor pozvali pri 79 (17,6 \%) a ponuku dali pri 25. V administratíve je odozva 36 \%, pri manuálnej práci 11 \%.
+\item \textbf{Využitie:} uchádzač, ktorý zatiaľ len brigádoval, vidí, kde jeho profil firmy oslovil častejšie.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Prejdenie myšou}
+{\small Súbor: \texttt{23\_prejdenie\_mysou.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.7\linewidth,height=0.32\textheight,keepaspectratio]{23_prejdenie_mysou}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} graf doby hľadania s popiskom, ktorý sa zobrazí po prejdení myšou.
+\item \textbf{Interpretácia:} v roku 2026 hľadalo prácu 1–3 mesiace 33,9 \% respondentov.
+\item \textbf{Využitie:} používateľ si overí presnú hodnotu a rok, ktorému patrí.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Kliknutie na legendu}
+{\small Súbor: \texttt{24\_klik\_na\_legendu.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=0.7\linewidth,height=0.32\textheight,keepaspectratio]{24_klik_na_legendu}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} ten istý graf po kliknutí na rok 2025 v legende. Rok sa skryl a jeho názov zosivel.
+\item \textbf{Interpretácia:} zostal len rok 2026. Hodnoty ani os sa nezmenili, druhé kliknutie rok vráti.
+\item \textbf{Využitie:} kto chce čítať len jeden rok, nemusí meniť filter celej stránky.
+\end{itemize}
+\clearpage
+\section{Neobvyklé situácie}
+\needspace{16\baselineskip}\subsection*{Prázdny výber}
+{\small Súbor: \texttt{25\_prazdny\_vyber.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{25_prazdny_vyber}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} kombinácia rok 2025, ženy, ročníky 1997–1999 a Pardubický kraj, ktorej nezodpovedá nikto.
+\item \textbf{Interpretácia:} počet je 0, ostatné karty ukazujú pomlčku a grafy vysvetlenie. Nula percent by vyzerala ako skutočný výsledok.
+\item \textbf{Využitie:} používateľ hneď vie, že má zmeniť filtre, a nevyvodí nesprávny záver.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Upozornenie na malú vzorku}
+{\small Súbor: \texttt{26\_mala\_vzorka.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{26_mala_vzorka}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} Karlovarský kraj s červeným upozornením pod filtrami.
+\item \textbf{Interpretácia:} výber má 54 ľudí, z toho v roku 2025 len 13. Jeden človek tam zmení podiel takmer o 8 percentuálnych bodov, preto rozdiel 46 \% $\rightarrow$ 73 \% pri vplyve veku netreba preceňovať.
+\item \textbf{Využitie:} používateľ vie, že tieto percentá má brať opatrne.
+\end{itemize}
+
+\needspace{16\baselineskip}\subsection*{Výpadok zdroja dát}
+{\small Súbor: \texttt{27\_vypadok\_dat.png}}\par\nopagebreak
+\begin{center}\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{27_vypadok_dat}\end{center}\nopagebreak
+\begin{itemize}
+\item \textbf{Čo je na snímke:} stránka, keď sa dáta nepodarilo stiahnuť ani na tretí pokus.
+\item \textbf{Interpretácia:} namiesto technickej chyby sa zobrazí zrozumiteľné hlásenie s radou skúsiť to neskôr. Podrobnosti sú len v konzole servera.
+\item \textbf{Využitie:} používateľ vie, že chyba nie je u neho a čo má urobiť.
+\end{itemize}
+\end{document}
