@@ -1764,7 +1764,7 @@ Vypíše do konzoly nadpis časti orámovaný čiarami.
 
 \chapter{Technické informácie}
 \section{Závislosti}
-Aplikácia je overená na Pythone 3.12. Verzie sú rovnaké ako vo výučbe a sú uvedené v súbore \kod{requirements.txt}.
+Aplikácia je určená pre Python 3.12. Verzie sú rovnaké ako vo výučbe a sú uvedené v súbore \kod{requirements.txt}.
 
 \begin{tabularx}{\linewidth}{@{}p{2.6cm}p{2.2cm}L@{}}\toprule
 \textbf{Knižnica} & \textbf{Verzia} & \textbf{Použitie}\\\midrule
@@ -1783,27 +1783,36 @@ S knižnicami Plotly a Dash sme sa učili pracovať na hodinách predmetu MDIP, 
 \end{itemize}
 
 \section{Inštalácia}
-Potrebný je Python 3.12 a Git. Príkazy sú pre PowerShell vo Windows.
-\begin{enumerate}
-\item Stiahnite projekt a prejdite do jeho zložky:
+Potrebný je Python 3.12 a pripojenie na internet. Ak máte projekt v ZIPe, rozbaľte ho a otvorte terminál v zložke \kod{kod\_dashboardu}. Inak ho stiahnite z GitHubu:
 \begin{Verbatim}[fontsize=\small]
 git clone https://github.com/Jozefwl/mdip-dashboard.git
 cd mdip-dashboard
 \end{Verbatim}
-\item Vytvorte a aktivujte virtuálne prostredie:
+
+Potom spustite dva príkazy. Prvý vytvorí virtuálne prostredie, druhý doň nainštaluje knižnice.
+
+\textbf{Linux}
+\begin{Verbatim}[fontsize=\small]
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+\end{Verbatim}
+Ak na Ubuntu alebo Debiane prvý príkaz zlyhá, nainštalujte balík \kod{python3.12-venv}.
+
+\textbf{Windows (PowerShell)}
 \begin{Verbatim}[fontsize=\small]
 py -3.12 -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\python -m pip install -r requirements.txt
 \end{Verbatim}
-\item Nainštalujte knižnice:
-\begin{Verbatim}[fontsize=\small]
-pip install -r requirements.txt
-\end{Verbatim}
-\end{enumerate}
 
 \section{Spustenie}
+\textbf{Linux}
 \begin{Verbatim}[fontsize=\small]
-python app.py
+.venv/bin/python app.py
+\end{Verbatim}
+
+\textbf{Windows (PowerShell)}
+\begin{Verbatim}[fontsize=\small]
+.venv\Scripts\python app.py
 \end{Verbatim}
 Potom otvorte v prehliadači \url{http://127.0.0.1:8050}. Aplikácia sa ukončí klávesmi Ctrl+C.
 
