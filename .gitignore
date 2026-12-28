@@ -12,3 +12,6 @@ venv/
 # Editory
 .idea/
 .vscode/
+
+# Balíky na odovzdanie, vznikajú zo súborov v repozitári
+odovzdanie/
