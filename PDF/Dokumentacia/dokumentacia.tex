@@ -345,7 +345,7 @@ bytes b'\xef\xbb\xbfid_cv,id_firmy,rok_odeslani'
 
 \needspace{11\baselineskip}\subsection{\kod{nacti\_csv}}\label{f:dashboarddatapy:nacticsv}
 \begin{signatura}\kod{nacti\_csv(nazev)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
-Načíta CSV do tabuľky. Medzery na začiatku bunky vynechá, takže bunka, v ktorej sú len medzery, zostane prázdna.
+Načíta CSV do tabuľky. Odstráni medzery okolo textov, takže bunka, v ktorej sú len medzery, zostane prázdna.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -563,7 +563,7 @@ DataFrame: tá istá tabuľka s pôvodnými hlavičkami.
 
 \needspace{11\baselineskip}\subsection{\kod{vycisti\_audit}}\label{f:dashboarddatapy:vycistiaudit}
 \begin{signatura}\kod{vycisti\_audit(surova)}\hfill{\small \kod{dashboard/data.py}}\end{signatura}
-Pravidlá čistenia auditu. Ponechá potrebné stĺpce, vynechá riadky bez roku, výsledky náboru prevedie na čísla a názvy generácií zjednotí s dashboardom. Prázdnu reakciu nenahrádza nulou, lebo neznamená, že firma neodpovedala.
+Pravidlá čistenia auditu. Ponechá potrebné stĺpce, vynechá riadky bez roku, výsledky náboru prevedie na čísla a názvy generácií zjednotí s dashboardom. Prázdnu reakciu nenahrádza nulou, lebo neznamená, že firma neodpovedala. Neznáma generácia alebo kraj skončí chybou s ich názvom.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -751,7 +751,7 @@ Pro tento výběr nejsou žádná data.<br>Změňte filtry.
 
 \needspace{11\baselineskip}\subsection{\kod{osa\_procent}}\label{f:dashboardgrafypy:osaprocent}
 \begin{signatura}\kod{osa\_procent(nejvyssi\_podil)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
-Pripraví nastavenie percentuálnej osi. Rozsah je pevný 0 až 60~\%, aby sa pri zmene filtra nemenil. Na 0 až 100~\% sa rozšíri len vtedy, keď by sa stĺpec nezmestil.
+Pripraví nastavenie percentuálnej osi. Rozsah je pevný 0 až 60~\%, aby sa pri zmene filtra nemenil. Na 0 až 100~\% sa rozšíri len vtedy, keď by sa stĺpec aj s číslom nezmestil. Os vtedy končí na 115, aby bolo miesto na číslo pri stĺpci so 100~\%.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -771,7 +771,7 @@ dict: parametre osi pre Plotly.
 
 \castfunkce{Výstup}
 \begin{Verbatim}[fontsize=\small,breaklines,breakanywhere,frame=leftline,framerule=1.5pt,rulecolor=\color{modra},framesep=3mm]
-[0, 60] [0, 100]
+[0, 60] [0, 115]
 \end{Verbatim}
 
 \needspace{11\baselineskip}\subsection{\kod{uprav\_osu\_roku}}\label{f:dashboardgrafypy:upravosuroku}
@@ -1668,7 +1668,7 @@ tuple: 4 grafy, 4 hodnoty kariet, popis výberu a upozornenie.
 
 \needspace{11\baselineskip}\subsection{\kod{exportuj\_audit}}\label{f:dashboardauditpy:exportujaudit}
 \begin{signatura}\kod{exportuj\_audit(n\_clicks, rok, kraj, generace, pohlavi, typ\_pozice)}\\{\small \kod{dashboard/audit.py}}\end{signatura}
-Callback tlačidla Export. Stiahne vybrané životopisy.
+Callback tlačidla Export. Stiahne vybrané životopisy so stĺpcami, ktoré dashboard používa.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -1825,11 +1825,13 @@ Dáta sa pri spustení stiahnu z CDN, preto treba pripojenie na internet. Bez in
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}L@{}}\toprule
 \textbf{Situácia} & \textbf{Správanie}\\\midrule
 Prázdny výber & karty ukážu pomlčku, grafy hlásenie „Pro tento výběr nejsou žádná data“\\
-Malá vzorka & pod 30 respondentov v niektorom roku alebo pod 30 životopisov sa zobrazí upozornenie\\
-Extrémny podiel & keď v malej skupine vyjde podiel nad 60~\%, os sa rozšíri na 100~\%, aby sa stĺpec neorezal\\
+Malá vzorka & pod 30 respondentov v niektorom roku sa zobrazí upozornenie; v Audite pod 30 životopisov v najmenšej skupine podľa generácie a pohlavia\\
+Zhoda v karte & keď sú dve doby hľadania rovnako časté, karta ukáže „více odpovědí“\\
+Extrémny podiel & keď by sa stĺpec malej skupiny s číslom nezmestil, os sa rozšíri na 100~\%\\
 Chýbajúca odpoveď & nezapočíta sa do podielov; pod filtrami sa zobrazí ich počet\\
 Neznáma odpoveď v dotazníku & berie sa ako chýbajúca a vypíše sa do konzoly\\
 Chýbajúci stĺpec & načítanie skončí chybou s názvom stĺpca\\
+Neznámy kraj alebo generácia v Audite & načítanie skončí chybou s ich názvom\\
 Nový rok & po pridaní súboru do \kod{SOUBORY\_DAT} sa doplní do filtra aj grafov\\
 Aktualizácia dát & prejaví sa po reštarte aplikácie\\
 Nedostupné dáta & po troch pokusoch sa zobrazí stránka „Data se nepodařilo načíst“\\\bottomrule
@@ -1837,7 +1839,7 @@ Nedostupné dáta & po troch pokusoch sa zobrazí stránka „Data se nepodařil
 
 \begin{figure}[H]\centering\includegraphics[width=0.48\linewidth]{prazdny_vyber}\caption{Prázdny výber: pomlčky v kartách a hlásenie v grafoch.}\end{figure}
 
-\section{Kontrolné hodnoty}
+\needspace{16\baselineskip}\section{Kontrolné hodnoty}
 Projekt nemá automatické testy. Po úprave kódu sa aplikácia spustí a porovnajú sa tieto hodnoty:
 
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}L@{}}\toprule

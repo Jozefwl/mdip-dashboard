@@ -75,11 +75,13 @@ Pravidlá dotazníka sú vo funkcii \kod{vycisti\_data} a pravidlá auditu vo \k
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.9cm}L@{}}\toprule
 \textbf{Čo môže prísť} & \textbf{Čo urobí kód} & \textbf{Prečo}\\\midrule
 Medzera v názve stĺpca & odstráni ju & názvy v CSV majú na konci medzeru\\
+Medzera okolo odpovede & odstráni ju & inak by „Ano“ a „Ano~“ boli dve rôzne odpovede\\
 Chýba stĺpec & skončí chybou s jeho názvom & graf by inak ukázal nezmysel\\
 Riadok bez roka & vynechá ho a počet vypíše do konzoly & nepatrí do žiadneho roka\\
 Chýba pohlavie, vek alebo kraj & doplní „Neuvedeno“ & odpovede človeka sa nestratia a dá sa vyfiltrovať\\
 Neznáma odpoveď & berie ju ako chýbajúcu & karty aj grafy počítajú z rovnakých odpovedí\\
-Prázdna reakcia firmy & nechá ju prázdnu, nie nulu & nevieme, či firma odpovedala\\\bottomrule
+Prázdna reakcia firmy & nechá ju prázdnu, nie nulu & nevieme, či firma odpovedala\\
+Neznámy kraj v Audite & skončí chybou s jeho názvom & kraj by z mapy potichu zmizol\\\bottomrule
 \end{tabularx}
 
 \section{Výpadok dát}
