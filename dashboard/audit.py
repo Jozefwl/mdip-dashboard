@@ -108,7 +108,7 @@ def registruj_callbacky(app):
         odezva = podil(vyber, "reakce")
         pohovor = podil(vyber, "pohovor")
         popis = (f"Rok: {rok}. Kraj: {kraj}. Generace: {generace}. Pohlaví: {pohlavi}. "
-                 f"Typ pozice: {typ_pozice}. Výběr obsahuje {pocet_cv} CV od {firmy} firem. "
+                 f"Typ pozice: {typ_pozice}. Výběr obsahuje {pocet_cv} CV pro {firmy} firem. "
                  f"Data auditu jsou zatím simulovaná.")
         neuplna_cv = vyber[data.POVINNE_UDAJE].isna().any(axis=1).sum()
         if neuplna_cv > 0:
