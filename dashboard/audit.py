@@ -41,8 +41,7 @@ def vytvor_layout():
             html.P(id="audit-popis-vyberu", role="status",
                    style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
             html.P(id="audit-upozorneni", role="status", style=styl.STYL_UPOZORNENI),
-        ], style={"backgroundColor": "white", "padding": "20px", "borderRadius": "14px",
-                  "marginBottom": "18px", "border": f"2px solid {styl.TMAVA}"}),
+        ], style=styl.STYL_PANELU_FILTRU),
         html.Div([
             komponenty.vytvor_kartu("Počet firem", "audit-kpi-firmy",
                                     "Oslovené firmy ve výběru", styl.BARVA_KARTY_NEUTRALNI),

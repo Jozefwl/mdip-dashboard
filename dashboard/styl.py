@@ -58,6 +58,9 @@ STYL_KARTY = {"borderRadius": "14px", "padding": "18px 20px",
 STYL_RAMECKU = {"flex": "1 1 460px", "minWidth": 0, "backgroundColor": "white",
                 "border": f"2px solid {TMAVA}", "borderRadius": "14px",
                 "overflow": "hidden"}
+STYL_PANELU_FILTRU = {"backgroundColor": "white", "padding": "20px",
+                      "borderRadius": "14px", "marginBottom": "18px",
+                      "border": f"2px solid {TMAVA}"}
 STYL_TLACITKA = {"backgroundColor": SVETLE_MODRA, "color": TMAVA,
                  "border": f"2px solid {TMAVA}", "borderRadius": "20px",
                  "padding": "8px 22px", "fontWeight": "700", "fontSize": "15px",
