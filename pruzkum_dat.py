@@ -36,8 +36,8 @@ if __name__ == "__main__":
     else:
         print(chybejici.to_string())
 
-    nadpis("3. Sloupce, které v kódu přejmenujeme")
-    nezname = [s for s in surova.columns if s not in data.SLOUPCE]
+    nadpis("3. Sloupce, které kód nezná")
+    nezname = [sloupec for sloupec in surova.columns if sloupec not in data.SLOUPCE]
     if nezname:
         print("Neznámé sloupce:", nezname)
     else:
@@ -50,12 +50,11 @@ if __name__ == "__main__":
         print(f"\n{sloupec}:")
         print(surova[sloupec].value_counts().to_string())
 
-    nadpis("5. Mezery na začátku nebo konci odpovědí")
+    # Mezery na začátku odpovědí vynechá už nacti_csv, zbývají ty na konci.
+    nadpis("5. Mezery na konci odpovědí")
     for sloupec in surova.select_dtypes("object").columns:
-        pocet = (surova[sloupec] != surova[sloupec].str.strip()).sum()
-        if pocet:
-            print(f"{sloupec}: {pocet}")
-    print("Hotovo.")
+        pocet = surova[sloupec].str.endswith(" ", na=False).sum()
+        print(f"{sloupec}: {pocet}")
 
     nadpis("6. Duplicitní ID respondentů")
     print(surova["ID RESPONDENTA"].duplicated().sum())
