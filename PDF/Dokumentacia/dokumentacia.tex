@@ -184,7 +184,7 @@ Súbory s dátami sú verejne dostupné na \url{https://cdn.waldhauser.sk/data/j
 \section{Použité typy grafov}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}L@{}}\toprule
 \textbf{Typ} & \textbf{Kde} & \textbf{Prečo}\\\midrule
-Skladaný pruh do 100 \% & vplyv veku, prax, stereotypy & odpovede spolu tvoria celok\\
+Skladaný pruh do 100~\% & vplyv veku, prax, stereotypy & odpovede spolu tvoria celok\\
 Divergentný pruh & vnímanie trhu, dostupnosť príležitostí & škála od negatívnej po pozitívnu odpoveď\\
 Zoskupené stĺpce & dĺžka hľadania, počet odmietnutí, odpoveď firmy podľa generácie & porovnanie skupín vedľa seba\\
 Bodový graf & preferencie & osem položiek a zmena medzi rokmi\\
@@ -697,7 +697,7 @@ Každý graf má vlastnú funkciu \kod{vytvor\_graf\_…}, ktorá dostane už vy
 
 \needspace{11\baselineskip}\subsection{\kod{uprav\_graf}}\label{f:dashboardgrafypy:upravgraf}
 \begin{signatura}\kod{uprav\_graf(fig, vyska=360)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
-Nastaví spoločný vzhľad grafov: písmo, okraje, mriežku a legendu mimo grafu. Vypne približovanie osí a skryje čísla, ktoré sa do pruhu nezmestia.
+Nastaví spoločný vzhľad grafov: písmo, okraje, mriežku a legendu mimo grafu. Vypne približovanie a posúvanie a skryje čísla, ktoré sa do pruhu nezmestia.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -751,7 +751,7 @@ Pro tento výběr nejsou žádná data.<br>Změňte filtry.
 
 \needspace{11\baselineskip}\subsection{\kod{osa\_procent}}\label{f:dashboardgrafypy:osaprocent}
 \begin{signatura}\kod{osa\_procent(nejvyssi\_podil)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
-Pripraví nastavenie percentuálnej osi. Rozsah je pevný 0 až 60 \%, aby sa pri zmene filtra nemenil. Na 0 až 100 \% sa rozšíri len vtedy, keď by sa stĺpec nezmestil.
+Pripraví nastavenie percentuálnej osi. Rozsah je pevný 0 až 60~\%, aby sa pri zmene filtra nemenil. Na 0 až 100~\% sa rozšíri len vtedy, keď by sa stĺpec nezmestil.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -804,7 +804,7 @@ category ('2025', '2026')
 
 \needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_skladany}}\label{f:dashboardgrafypy:vytvorgrafskladany}
 \begin{signatura}\kod{vytvor\_graf\_skladany(data, sloupec, poradi, nadpis)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
-Všeobecná funkcia pre skladaný pruh do 100 \%. Jeden riadok je jeden rok, farby sú odpovede. Hodí sa pre odpovede, ktoré spolu tvoria celok.
+Všeobecná funkcia pre skladaný pruh do 100~\%. Jeden riadok je jeden rok, farby sú odpovede. Hodí sa pre odpovede, ktoré spolu tvoria celok.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -1154,7 +1154,7 @@ Muž [39.6, 21.8, 6.2]
 
 \needspace{11\baselineskip}\subsection{\kod{vytvor\_graf\_reakci\_pozice}}\label{f:dashboardgrafypy:vytvorgrafreakcipozice}
 \begin{signatura}\kod{vytvor\_graf\_reakci\_pozice(data)}\hfill{\small \kod{dashboard/grafy.py}}\end{signatura}
-Heatmapa: miera odozvy podľa typu pozície a generácie. Farebná škála je pevná 0 až 60 \%.
+Heatmapa: miera odozvy podľa typu pozície a generácie. Farebná škála je pevná 0 až 60~\%.
 
 \castfunkce{Parametre}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
@@ -1826,7 +1826,7 @@ Dáta sa pri spustení stiahnu z CDN, preto treba pripojenie na internet. Bez in
 \textbf{Situácia} & \textbf{Správanie}\\\midrule
 Prázdny výber & karty ukážu pomlčku, grafy hlásenie „Pro tento výběr nejsou žádná data“\\
 Malá vzorka & pod 30 respondentov v niektorom roku alebo pod 30 životopisov sa zobrazí upozornenie\\
-Extrémny podiel & keď v malej skupine vyjde podiel nad 60 \%, os sa rozšíri na 100 \%, aby sa stĺpec neorezal\\
+Extrémny podiel & keď v malej skupine vyjde podiel nad 60~\%, os sa rozšíri na 100~\%, aby sa stĺpec neorezal\\
 Chýbajúca odpoveď & nezapočíta sa do podielov; pod filtrami sa zobrazí ich počet\\
 Neznáma odpoveď v dotazníku & berie sa ako chýbajúca a vypíše sa do konzoly\\
 Chýbajúci stĺpec & načítanie skončí chybou s názvom stĺpca\\
@@ -1842,10 +1842,10 @@ Projekt nemá automatické testy. Po úprave kódu sa aplikácia spustí a porov
 
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}L@{}}\toprule
 \textbf{Záložka a filtre} & \textbf{Očakávaný výsledok}\\\midrule
-Dotazník, všetko „Všechny“ & 1\,200 respondentov; negatívne vnímanie 45,0 \%; nedostatok príležitostí 64,8 \%; hľadanie 1–3 mesiace\\
+Dotazník, všetko „Všechny“ & 1\,200 respondentov; negatívne vnímanie 45,0~\%; nedostatok príležitostí 64,8~\%; hľadanie 1–3 mesiace\\
 Dotazník, 2025 a Žena, Export & CSV so 191 riadkami\\
 Dotazník, 2025, Žena, 1997–1999, Pardubický kraj & prázdny výber\\
-Audit, všetko „Všechny“ & 225 firiem; 1\,350 životopisov; miera odozvy 24,8 \%; pohovor 15,6 \%\\
-Audit, Gen Y & miera odozvy 42,2 \%\\\bottomrule
+Audit, všetko „Všechny“ & 225 firiem; 1\,350 životopisov; miera odozvy 24,8~\%; pohovor 15,6~\%\\
+Audit, Gen Y & miera odozvy 42,2~\%\\\bottomrule
 \end{tabularx}
 \end{document}
