@@ -386,7 +386,8 @@ def vytvor_graf_reakci_pozice(data):
     if miry.empty:
         return prazdny_graf(nadpis)
     tabulka = miry.pivot(index="typ_pozice", columns="generace", values="mira")
-    tabulka = tabulka.reindex(columns=PORADI_GENERACI)
+    # Jen generace, které jsou ve výběru. Prázdné buňky by ukázaly samotný znak %.
+    tabulka = tabulka[[g for g in PORADI_GENERACI if g in tabulka.columns]]
     fig = go.Figure(go.Heatmap(
         z=tabulka.values, x=tabulka.columns, y=tabulka.index,
         # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu,
