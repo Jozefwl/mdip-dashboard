@@ -91,8 +91,9 @@ docker run --rm -p 8050:8050 mdip-dashboard
 | `docs/PRUZKUM_DAT.md` | zjištění z průzkumu dat |
 | `docs/ARCHITECTURE.md` | návrh architektury a pravidla vizualizace |
 | `docs/navrh/` | papírový návrh dashboardu |
-| `PDF/Dokumentacia/` | dokumentace ke kódu (slovensky): PDF, zdroj v LaTeXu a obrázky |
-| `PDF/Prezentacia/` | podklady k prezentaci a snímky grafů |
+| `PDF/Dokumentacia/` | dokumentace ke kódu (slovensky): verze pro kontrolu kódu a grafiky, zdroj v LaTeXu a obrázky |
+| `PDF/Prezentacia/` | prezentace pro kontrolu kódu a grafiky, podklady a snímky grafů |
+| `PDF/Snimky/` | snímky obrazovky s popisy (slovensky): PDF, zdroj v LaTeXu a obrázky |
 
 Podrobnosti jsou v [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

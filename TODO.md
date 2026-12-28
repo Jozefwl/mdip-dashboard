@@ -32,18 +32,19 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 
 ## 4. Snímky obrazovky (PNG alebo JPG)
 
-Fotiť až po dokončení časti 2. Každá snímka potrebuje popis, interpretáciu a využitie pre cieľovú skupinu.
+Hotové v `PDF/Snimky/`, 12 grafov je v `PDF/Prezentacia/obrazky/`. Po zmene dashboardu treba prefotiť. Každá snímka potrebuje popis, interpretáciu a využitie pre cieľovú skupinu.
 
-- [ ] Celá záložka Dotazník a celá záložka Audit
-- [ ] Detail každého z 12 grafov
-- [ ] Detail filtrov, kariet a tlačidiel
-- [ ] Stav pred použitím filtra a po ňom
-- [ ] Hodnota pri prejdení myšou
-- [ ] Prázdny výber a hlásenie o výpadku dát
+- [x] Celá záložka Dotazník a celá záložka Audit
+- [x] Detail každého z 12 grafov
+- [x] Detail filtrov, kariet a tlačidiel
+- [x] Stav pred použitím filtra a po ňom
+- [x] Hodnota pri prejdení myšou
+- [x] Prázdny výber a hlásenie o výpadku dát
 
 ## 5. Dokumentácia ku kódu (PDF)
 
 - [x] Obsah s číslami strán
+- [x] Verzia pre kontrolu kódu: `dokumentace_kod.pdf`, verzia pre grafickú kontrolu: `dokumentace_grafika.pdf`
 - [x] Úvod: účel aplikácie, typy grafov, interaktívne prvky
 - [x] Každá funkcia: názov, umiestnenie, účel, parametre s typmi, návratová hodnota
 - [x] Príklady použitia s reálnymi dátami
@@ -58,8 +59,8 @@ Fotiť až po dokončení časti 2. Každá snímka potrebuje popis, interpretá
 - [ ] Správanie grafov pri interakcii a používateľská prívetivosť
 - [ ] Testovanie: postup, nájdené chyby a ich opravy, spätná väzba používateľov
 - [ ] Nečakané situácie: aktualizácia dát (treba reštart), chýbajúce a extrémne hodnoty, chybové hlásenia
-- [ ] Verzia pre kontrolu kódu: `prezentace_kod.pdf`
-- [ ] Verzia pre grafickú kontrolu: `prezentace_grafika.pdf`
+- [x] Verzia pre kontrolu kódu: `prezentace_kod.pdf`
+- [x] Verzia pre grafickú kontrolu: `prezentace_grafika.pdf`
 
 ## 7. Odovzdanie
 
