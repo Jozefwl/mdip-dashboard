@@ -35,6 +35,13 @@ Tyto varianty jsou skutečné odpovědi a v datech zůstávají:
 
 ## Co z toho plyne pro `vycisti_data`
 
-Data není potřeba opravovat. Funkce jen přejmenuje sloupce, ověří, že
-žádný očekávaný sloupec nechybí, a seřadí pořadové odpovědi podle
-konstant `PORADI_…`.
+Data není potřeba opravovat. Funkce přejmenuje sloupce a ověří, že žádný
+očekávaný sloupec nechybí. Další pravidla chrání před chybami v budoucích
+datech:
+
+- řádek bez roku šetření vynechá a počet vypíše do konzole,
+- chybějící pohlaví, věkovou skupinu nebo kraj doplní textem `Neuvedeno`,
+- neznámou odpověď bere jako chybějící, do podílů se nepočítá.
+
+Mezery okolo odpovědí odstraní už `nacti_csv`. Pořadí odpovědí určují konstanty
+`PORADI_…` až při výpočtu podílů.

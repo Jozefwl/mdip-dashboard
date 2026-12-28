@@ -21,7 +21,7 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 - [x] Skontrolovať legendu grafu „Vnímání trhu práce“ pri šírke okna 1280 px (na jednej snímke prekryla popisky osi)
 - [x] Doplniť docstringy funkciám, ktoré ich nemajú (účel, parametre, návratová hodnota)
 - [x] Napísať do kódu, prečo používame Plotly a Dash
-- [ ] Doplniť nové pravidlá čistenia dát do `docs/ARCHITECTURE.md` a `docs/PRUZKUM_DAT.md`
+- [x] Doplniť nové pravidlá čistenia dát do `docs/ARCHITECTURE.md` a `docs/PRUZKUM_DAT.md`
 
 ## 3. Používateľské testovanie
 

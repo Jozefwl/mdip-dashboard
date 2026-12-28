@@ -1,6 +1,6 @@
 # Architecture: Gen Z na trhu práce dashboard
 
-Status: implemented on branch `dashboard`. Date: 2026-11-13, updated 2026-12-16.
+Status: implemented on branch `main`. Date: 2026-11-13, updated 2026-12-28.
 
 ## 1. Intent
 
@@ -172,8 +172,9 @@ Non-goals (for now)
 - **Pozice filter** on the Dotazník tab. The CSVs have no such column.
 - **Vliv fotografie v CV** chart on the Audit tab. The audit data has no
   information about a photo in the CV, so the chart was dropped.
-- **Hosting on `main`.** Dockerfile, Harbor push and Argo CD manifests live
-  on the branch `hosting`, modelled on `Jozefwl/rene-website` (`k8s/` with
+- **Hosting in the application code.** Dockerfile, Harbor push and Argo CD
+  manifests are on `main` but separate from the code, modelled on
+  `Jozefwl/rene-website` (`k8s/` with
   four plain manifests, namespace `apps`, traefik, `letsencrypt-prod`, manual
   GitHub Actions release). Domain `dashboard.waldhauser.sk`. The image runs
   gunicorn (`app:server`, 2 workers) on `python:3.12-slim` as UID 10001 with
@@ -421,9 +422,10 @@ Decided by Jozef
 - Map boundaries are hosted on the CDN, not in git.
 - Teammate feedback, 2026-12-26: diverging charts show minus values left of
   zero, a thick unbroken centre line and the share inside each segment (hidden
-  when it does not fit). Selections under 30 respondents in a year (or 30 CVs)
-  show a small-sample warning. `dcc.Loading` covers charts while they update.
-- Local only on `main`; hosting later on another branch.
+  when it does not fit). Selections under 30 respondents in a year show
+  a small-sample warning; on the Audit tab the limit is 30 CVs in the smallest
+  group by generation and gender, because the chart splits CVs that way. `dcc.Loading` covers charts while they update.
+- Hosting files (`Dockerfile`, `k8s/`, GitHub Actions) are on `main`, see README.
 - Resetovat filtry reloads the page. Export downloads the currently filtered data.
 - Data is not in git; it is hosted on the CDN.
 
