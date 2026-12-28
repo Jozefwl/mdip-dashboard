@@ -17,10 +17,10 @@ Hotové je zaškrtnuté. Miesta v `[zátvorkách]` musí doplniť tím.
 - [x] Viac typov grafov, filtre, export
 - [x] Ošetrenie nových rokov, prázdnych hodnôt, neznámych odpovedí v dotazníku a výpadku CDN
 - [x] Označiť na oboch záložkách, že dáta sú syntetické a rok 2025 je modelový
-- [ ] Upraviť v `README.md` opis dát, aby uvádzal, že sú syntetické
-- [ ] Skontrolovať legendu grafu „Vnímání trhu práce“ pri šírke okna 1280 px (na jednej snímke prekryla popisky osi)
-- [ ] Doplniť docstringy funkciám, ktoré ich nemajú (účel, parametre, návratová hodnota)
-- [ ] Napísať do kódu, prečo používame Plotly a Dash
+- [x] Upraviť v `README.md` opis dát, aby uvádzal, že sú syntetické
+- [x] Skontrolovať legendu grafu „Vnímání trhu práce“ pri šírke okna 1280 px (na jednej snímke prekryla popisky osi)
+- [x] Doplniť docstringy funkciám, ktoré ich nemajú (účel, parametre, návratová hodnota)
+- [x] Napísať do kódu, prečo používame Plotly a Dash
 - [ ] Doplniť nové pravidlá čistenia dát do `docs/ARCHITECTURE.md` a `docs/PRUZKUM_DAT.md`
 
 ## 3. Používateľské testovanie
@@ -52,13 +52,13 @@ Hotové v `PDF/Snimky/`, 12 grafov je v `PDF/Prezentacia/obrazky/`. Po zmene das
 
 ## 6. Prezentácia (PDF alebo PPTX, aspoň 10 slidov)
 
-- [ ] Uviesť, že dáta sú syntetické, a rozdiely medzi rokmi 2025 a 2026 neprezentovať ako zistenia
-- [ ] Úvod: výber a zdroj dát, cieľová skupina, typ dashboardu (analytický) a zdôvodnenie
-- [ ] Každý graf: typ, prečo sme ho zvolili, aké dáta ukazuje, čím prispieva
-- [ ] Každý interaktívny prvok: funkcia, umiestnenie, vplyv na grafy
-- [ ] Správanie grafov pri interakcii a používateľská prívetivosť
-- [ ] Testovanie: postup, nájdené chyby a ich opravy, spätná väzba používateľov
-- [ ] Nečakané situácie: aktualizácia dát (treba reštart), chýbajúce a extrémne hodnoty, chybové hlásenia
+- [x] Uviesť, že dáta sú syntetické, a rozdiely medzi rokmi 2025 a 2026 neprezentovať ako zistenia
+- [x] Úvod: výber a zdroj dát, cieľová skupina, typ dashboardu (analytický) a zdôvodnenie
+- [x] Každý graf: typ, prečo sme ho zvolili, aké dáta ukazuje, čím prispieva
+- [x] Každý interaktívny prvok: funkcia, umiestnenie, vplyv na grafy
+- [x] Správanie grafov pri interakcii a používateľská prívetivosť
+- [x] Testovanie: postup, nájdené chyby a ich opravy, spätná väzba používateľov
+- [x] Nečakané situácie: aktualizácia dát (treba reštart), chýbajúce a extrémne hodnoty, chybové hlásenia
 - [x] Verzia pre kontrolu kódu: `prezentace_kod.pdf`
 - [x] Verzia pre grafickú kontrolu: `prezentace_grafika.pdf`
 
