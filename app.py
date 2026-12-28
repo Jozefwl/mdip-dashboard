@@ -3,6 +3,9 @@
 Cíl: přehled výsledků dotazníkového šetření a auditní studie ve dvou záložkách.
 Spuštění: Run, http://127.0.0.1:8050. Po úpravě kódu Stop a znovu Run.
 Data nejsou v gitu, načítají se z CDN nebo ze složky data/.
+Proč Dash a Plotly: učili jsme se je na hodinách a celá aplikace zůstane v Pythonu.
+Plotly kreslí interaktivní grafy, Dash z nich udělá stránku s filtry. Obě knihovny
+mají stejné autory, proto figura z Plotly funguje v Dash bez dalších úprav.
 
 Mapa projektu: 1. data (dashboard/data.py), 2. grafy (dashboard/grafy.py),
 3. komponenty (dashboard/komponenty.py) a rozvržení záložek
@@ -70,6 +73,7 @@ else:
     # kontrolách ji restartuje a data se zkusí načíst znovu.
     @server.after_request
     def oznac_vypadek(odpoved):
+        """Hlavní stránce nastaví stav 503, ostatní odpovědi vrátí beze změny."""
         # Skripty stránky musí projít bez chyby, jinak by se hlášení nezobrazilo.
         if request.path == "/":
             odpoved.status_code = 503

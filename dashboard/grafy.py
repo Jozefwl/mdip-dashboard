@@ -4,6 +4,8 @@ Cíl: jeden graf, jedna funkce vytvor_graf_..., jedno sdělení.
 Patří sem: uprav_graf, prazdny_graf a funkce vytvor_graf_... pro každý graf.
 Nepatří sem: filtrování dat (data.py) ani komponenty Dash. Modul neimportuje dash;
 z data.py bere jen konstanty a pomocné výpočty (podíly, míra odezvy).
+Proč Plotly: umí všechny typy grafů, které potřebujeme (pruhy, mapu, tepelnou mapu
+i trychtýř), a přesnou hodnotu ukáže po najetí myší samo, bez dalšího kódu.
 Pravidla: osa sloupců začíná nulou, rozsah procentní osy se s filtry nemění,
 kde jsou roky série, má 2025 a 2026 vždy stejnou barvu, prázdný výběr vrací
 prazdny_graf. Typ grafu volíme podle typu otázky.
@@ -172,6 +174,7 @@ def vytvor_graf_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nad
 # Účel: kolik respondentů si myslí, že jim věk brání v přijetí.
 # Tři odpovědi tvoří celek, proto skládaný pruh do 100 %.
 def vytvor_graf_vlivu_veku(data):
+    """Skládaný pruh s podíly Ano, Nevím a Ne pro každý rok."""
     return vytvor_graf_skladany(data, "vek_ovlivnuje_prijeti", PORADI_VLIVU_VEKU,
                                 "Ovlivňuje věk šanci na přijetí?")
 
@@ -179,6 +182,7 @@ def vytvor_graf_vlivu_veku(data):
 # Účel: jak respondenti vnímají český trh práce. Škála od negativní po pozitivní,
 # proto divergentní pruh; na první pohled je vidět, která strana převažuje.
 def vytvor_graf_vnimani(data):
+    """Divergentní pruh od velmi negativního po velmi pozitivní vnímání."""
     return vytvor_graf_divergentni(
         data, "vnimani_trhu", PORADI_VNIMANI,
         zaporne=["Spíše negativně", "Velmi negativně"],
@@ -191,6 +195,7 @@ def vytvor_graf_vnimani(data):
 # Účel: jak dlouho respondenti hledali poslední zaměstnání (rozdělení podle roku).
 # Odpovědi mají dlouhé názvy, proto vodorovné sloupce.
 def vytvor_graf_delky_hledani(data):
+    """Vodorovné sloupce vedle sebe: podíl každé délky hledání v % podle roku."""
     nadpis = "Doba hledání posledního zaměstnání"
     podily = podily_podle_roku(data, "delka_hledani", PORADI_DELKY_HLEDANI)
     if podily.empty:
@@ -212,6 +217,7 @@ def vytvor_graf_delky_hledani(data):
 
 # Účel: kolikrát byli respondenti při hledání práce odmítnuti (rozdělení podle roku).
 def vytvor_graf_odmitnuti(data):
+    """Svislé sloupce vedle sebe: podíl každého počtu odmítnutí v % podle roku."""
     nadpis = "Počet odmítnutí uchazeče"
     podily = podily_podle_roku(data, "pocet_odmitnuti", PORADI_ODMITNUTI)
     if podily.empty:
@@ -238,6 +244,7 @@ def vytvor_graf_odmitnuti(data):
 # Tři odpovědi tvoří celek, proto skládaný pruh do 100 %. Oproti koláčovému grafu
 # se délky pruhů porovnávají snáz než výseče a roky jsou přímo pod sebou.
 def vytvor_graf_praxe(data):
+    """Skládaný pruh s podíly Ano, Ne a Netýká se mě pro každý rok."""
     return vytvor_graf_skladany(data, "pozadavek_praxe", PORADI_PRAXE,
                                 "Praxe u juniorských pracovních pozic")
 
@@ -245,6 +252,7 @@ def vytvor_graf_praxe(data):
 # Účel: kolik respondentů vidí na trhu dost pracovních příležitostí.
 # Škála od Ne po Ano, proto divergentní pruh jako u vnímání trhu.
 def vytvor_graf_dostupnosti(data):
+    """Divergentní pruh od Ne po Ano, bez střední odpovědi."""
     return vytvor_graf_divergentni(
         data, "dostupnost_prilezitosti", PORADI_DOSTUPNOSTI,
         zaporne=["Spíše ne", "Ne"],
@@ -256,6 +264,7 @@ def vytvor_graf_dostupnosti(data):
 
 # Účel: kolik respondentů se setkalo se stereotypem nebo předsudkem kvůli věku.
 def vytvor_graf_stereotypu(data):
+    """Skládaný pruh s podíly Ano a Ne pro každý rok."""
     return vytvor_graf_skladany(data, "stereotyp", PORADI_STEREOTYPU,
                                 "Setkali se se stereotypy a předsudky?")
 
@@ -263,6 +272,7 @@ def vytvor_graf_stereotypu(data):
 # Účel: co je pro Gen Z při výběru práce důležité a jak se to mezi roky změnilo.
 # Osm položek a několik roků: bodový graf, kde čára spojuje roky jedné položky.
 def vytvor_graf_preferenci(data):
+    """Bodový graf: podíl odpovědí Ano u osmi položek, jeden bod za každý rok."""
     nadpis = "Preference Gen Z: co je při výběru práce důležité"
     if data.empty:
         return prazdny_graf(nadpis)
@@ -324,6 +334,7 @@ def vytvor_graf_preferenci(data):
 # Účel: kde jsou oslovené firmy. Kraj s nulou zůstává na mapě vidět,
 # barevná škála je pevná pro celý audit, aby se kraje daly porovnat i po filtru.
 def vytvor_graf_mapy(data):
+    """Mapa krajů: počet různých firem ve vybraných CV."""
     nadpis = "Oslovené firmy v rámci krajů"
     if data.empty:
         return prazdny_graf(nadpis)
@@ -364,6 +375,7 @@ def vytvor_graf_mapy(data):
 
 # Účel: jak často firmy odpověděly na CV podle generace uchazeče a pohlaví.
 def vytvor_graf_reakci_generace(data):
+    """Sloupce muž a žena vedle sebe: míra odezvy v % pro každou generaci."""
     nadpis = "Odpověď firmy podle generace (% CV)"
     miry = mira_odezvy(data, ["generace", "pohlavi"])
     if miry.empty:
@@ -385,6 +397,7 @@ def vytvor_graf_reakci_generace(data):
 # Účel: jak se míra odezvy liší mezi administrativními a manuálními pozicemi
 # u jednotlivých generací. Dvě kategorie naráz, proto tepelná mapa s % v buňkách.
 def vytvor_graf_reakci_pozice(data):
+    """Tepelná mapa: míra odezvy v % podle typu pozice a generace."""
     nadpis = "Odpověď firmy podle typu pozice (% CV)"
     miry = mira_odezvy(data, ["typ_pozice", "generace"])
     if miry.empty:
@@ -414,6 +427,7 @@ def vytvor_graf_reakci_pozice(data):
 # Kroky jdou po sobě a ubývá jich, proto trychtýř. Tři malé trychtýře vedle sebe
 # jako v papírovém návrhu; přes sebe by se navzájem zakrývaly.
 def vytvor_graf_trychtyre(data):
+    """Trychtýř pro každou generaci: počet CV v každém kroku náboru."""
     nadpis = "Trychtýř náborového řízení"
     # Trychtýř potřebuje u každého CV generaci i výsledek všech kroků.
     data = data.dropna(subset=["generace", "reakce", "pohovor", "nabidka"])

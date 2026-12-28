@@ -102,6 +102,7 @@ def registruj_callbacky(app):
         Input("audit-typ-pozice", "value"),
     )
     def aktualizuj_audit(rok, kraj, generace, pohlavi, typ_pozice):
+        """Po změně filtru vrátí grafy, karty a popis v pořadí podle Output."""
         vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
         firmy = komponenty.format_pocet(vyber["id_firmy"].nunique())
         pocet_cv = komponenty.format_pocet(len(vyber))
@@ -140,6 +141,7 @@ def registruj_callbacky(app):
         prevent_initial_call=True,
     )
     def exportuj_audit(n_clicks, rok, kraj, generace, pohlavi, typ_pozice):
+        """Po kliknutí na Export vrátí vybraná CV jako soubor CSV."""
         vyber = data.vyber_audit(rok, kraj, generace, pohlavi, typ_pozice)
         tabulka = vyber.rename(columns={"rok": "rok_odeslani"}).to_csv(index=False)
         # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.

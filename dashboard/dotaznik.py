@@ -120,6 +120,7 @@ def registruj_callbacky(app):
         Input("dotaznik-kraj", "value"),
     )
     def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
+        """Po změně filtru vrátí grafy, karty a popis v pořadí podle Output."""
         vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
         pocet = komponenty.format_pocet(len(vyber))
         negativni = podil(vyber, "vnimani_trhu", NEGATIVNI)
@@ -173,6 +174,7 @@ def registruj_callbacky(app):
         prevent_initial_call=True,
     )
     def exportuj_vyber(n_clicks, rok, pohlavi, vekova_skupina, kraj):
+        """Po kliknutí na Export vrátí vybrané respondenty jako soubor CSV."""
         vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
         tabulka = data.na_puvodni_hlavicky(vyber).to_csv(index=False)
         # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.

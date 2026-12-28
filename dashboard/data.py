@@ -281,6 +281,7 @@ def vycisti_audit(surova):
 
 
 def nacti_audit():
+    """Načte audit_cv.csv a vyčistí ho. Vrací tabulku, jeden řádek je jedno CV."""
     return vycisti_audit(nacti_csv(SOUBOR_AUDITU))
 
 

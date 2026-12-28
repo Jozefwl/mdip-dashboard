@@ -14,6 +14,7 @@ from dashboard import data
 
 
 def nadpis(text):
+    """Vypíše do konzole nadpis části mezi dvěma čarami."""
     print()
     print("=" * 70)
     print(text)
