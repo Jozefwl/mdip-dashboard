@@ -1822,6 +1822,7 @@ Dáta sa pri spustení stiahnu z CDN, preto treba pripojenie na internet. Bez in
 \textbf{Situácia} & \textbf{Správanie}\\\midrule
 Prázdny výber & karty ukážu pomlčku, grafy hlásenie „Pro tento výběr nejsou žádná data“\\
 Malá vzorka & pod 30 respondentov v niektorom roku alebo pod 30 životopisov sa zobrazí upozornenie\\
+Extrémny podiel & keď v malej skupine vyjde podiel nad 60 \%, os sa rozšíri na 100 \%, aby sa stĺpec neorezal\\
 Chýbajúca odpoveď & nezapočíta sa do podielov; pod filtrami sa zobrazí ich počet\\
 Neznáma odpoveď v dotazníku & berie sa ako chýbajúca a vypíše sa do konzoly\\
 Chýbajúci stĺpec & načítanie skončí chybou s názvom stĺpca\\
@@ -1830,7 +1831,7 @@ Aktualizácia dát & prejaví sa po reštarte aplikácie\\
 Nedostupné dáta & po troch pokusoch sa zobrazí stránka „Data se nepodařilo načíst“\\\bottomrule
 \end{tabularx}
 
-\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{prazdny_vyber}\caption{Prázdny výber: pomlčky v kartách a hlásenie v grafoch.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.48\linewidth]{prazdny_vyber}\caption{Prázdny výber: pomlčky v kartách a hlásenie v grafoch.}\end{figure}
 
 \section{Kontrolné hodnoty}
 Projekt nemá automatické testy. Po úprave kódu sa aplikácia spustí a porovnajú sa tieto hodnoty:
