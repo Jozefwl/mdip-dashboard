@@ -29,15 +29,15 @@ except ConnectionError as chyba:
     print(f"Dashboard běží bez dat. {chyba}", file=sys.stderr)
     data_nactena = False
 
-app = Dash(__name__)
+app = Dash(__name__)  # z knihovny dash
 app.title = "Gen Z na trhu práce"
 # Na serveru aplikaci spouští gunicorn (viz Dockerfile), ten potřebuje Flask server.
 server = app.server
 
 # Nadpis má dvě barvy jako v papírovém návrhu.
-NADPIS = html.Header([
-    html.H1([
-        html.Span("GEN Z ", style={"color": styl.TMAVA}),
+NADPIS = html.Header([  # z knihovny dash
+    html.H1([  # z knihovny dash
+        html.Span("GEN Z ", style={"color": styl.TMAVA}),  # z knihovny dash
         html.Span("NA TRHU PRÁCE", style={"color": styl.MODRA}),
     ], style={"fontSize": styl.VELIKOST_NADPISU, "margin": "0",
               "letterSpacing": "2px", "lineHeight": "1.1"}),
@@ -49,28 +49,28 @@ if data_nactena:
     # mobile_breakpoint=0 je nechá vedle sebe i na mobilu.
     # Resetovat filtry načte stránku znovu. Díky persistence si prohlížeč pamatuje
     # otevřenou záložku, dokud okno nezavřeme, a uživatel po resetu zůstane na ní.
-    obsah = dcc.Tabs(id="zalozky", value="dotaznik", mobile_breakpoint=0,
+    obsah = dcc.Tabs(id="zalozky", value="dotaznik", mobile_breakpoint=0,  # z knihovny dash
                      persistence=True, persistence_type="session", children=[
-        dcc.Tab(label="DOTAZNÍK", value="dotaznik",
+        dcc.Tab(label="DOTAZNÍK", value="dotaznik",  # z knihovny dash
                 style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
-                children=dotaznik.vytvor_layout()),
+                children=dotaznik.vytvor_layout()),  # z dotaznik.py
         dcc.Tab(label="AUDIT", value="audit",
                 style=styl.STYL_ZALOZKY, selected_style=styl.STYL_VYBRANE_ZALOZKY,
-                children=audit.vytvor_layout()),
+                children=audit.vytvor_layout()),  # z audit.py
     ], style={"width": "300px", "marginLeft": "auto", "marginBottom": "18px"},
        # Záporný okraj musí mít obal záložek; samotná lišta by se v něm ořízla.
        parent_style={"marginTop": styl.POSUN_ZALOZEK})
 else:
-    obsah = komponenty.vytvor_hlaseni(
+    obsah = komponenty.vytvor_hlaseni(  # z komponenty.py
         "Data se nepodařilo načíst",
         "Zdroj dat je teď nedostupný. Zkuste stránku otevřít znovu za několik minut.")
 
-app.layout = html.Div([NADPIS, obsah], style=styl.STYL_STRANKY)
+app.layout = html.Div([NADPIS, obsah], style=styl.STYL_STRANKY)  # z knihovny dash
 
 # 4. Callbacky jednotlivých záložek
 if data_nactena:
-    dotaznik.registruj_callbacky(app)
-    audit.registruj_callbacky(app)
+    dotaznik.registruj_callbacky(app)  # z dotaznik.py
+    audit.registruj_callbacky(app)  # z audit.py
 else:
     # Stav 503 řekne Kubernetes, že aplikace není v pořádku. Po několika neúspěšných
     # kontrolách ji restartuje a data se zkusí načíst znovu.

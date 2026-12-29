@@ -53,7 +53,7 @@ def uprav_graf(fig, vyska=360):
 
 def prazdny_graf(nadpis):
     """Graf s vysvětlením pro výběr, ve kterém nejsou žádná data."""
-    fig = go.Figure()
+    fig = go.Figure()  # z knihovny plotly.graph_objects
     fig.add_annotation(text="Pro tento výběr nejsou žádná data.<br>Změňte filtry.",
                        x=0.5, y=0.5, xref="paper", yref="paper",
                        showarrow=False, font=dict(size=16, color=styl.SEDA))
@@ -91,10 +91,10 @@ def vytvor_graf_skladany(data, sloupec, poradi, nadpis):
 
     Hodí se pro odpovědi, které dohromady tvoří celek (Ano / Nevím / Ne).
     """
-    podily = podily_podle_roku(data, sloupec, poradi)
+    podily = podily_podle_roku(data, sloupec, poradi)  # z data.py
     if podily.empty:
         return prazdny_graf(nadpis)
-    fig = px.bar(podily, x="podil", y="rok", color="odpoved", orientation="h",
+    fig = px.bar(podily, x="podil", y="rok", color="odpoved", orientation="h",  # z knihovny plotly.express
                  title=nadpis, barmode="stack",
                  category_orders={"odpoved": poradi},
                  color_discrete_map=styl.BARVY_ODPOVEDI)
@@ -146,7 +146,7 @@ def vytvor_graf_divergentni(data, sloupec, poradi, zaporne, stredni, kladne, nad
         if nasobek == -0.5:
             popisky = None
         # Pořadí v legendě určuje legendrank, ne pořadí přidání.
-        fig.add_trace(go.Bar(
+        fig.add_trace(go.Bar(  # z knihovny plotly.graph_objects
             x=cast["podil"] * nasobek, y=cast.index, orientation="h", name=odpoved,
             marker_color=styl.BARVY_SKALY[odpoved], legendgroup=odpoved,
             legendrank=poradi.index(odpoved), showlegend=nasobek != 0.5,
@@ -300,7 +300,7 @@ def vytvor_graf_preferenci(data):
             # None čáru přeruší, aby se jednotlivé položky nespojily.
             x_cary += podily[polozka].tolist() + [None]
             y_cary += [polozka] * len(podily) + [None]
-        fig.add_trace(go.Scatter(x=x_cary, y=y_cary, mode="lines", showlegend=False,
+        fig.add_trace(go.Scatter(x=x_cary, y=y_cary, mode="lines", showlegend=False,  # z knihovny plotly.graph_objects
                                  line=dict(color=styl.MRIZKA, width=6), hoverinfo="skip"))
 
     # 3. Body. Nejvyšší hodnota má popisek vpravo, nejnižší vlevo a ostatní nad bodem,
@@ -342,7 +342,7 @@ def vytvor_graf_mapy(data):
         return prazdny_graf(nadpis)
     firmy = data.groupby("kraj")["id_firmy"].nunique()
     firmy = firmy.reindex(list(POLOHY_POPISKU), fill_value=0)
-    fig = go.Figure(go.Choropleth(
+    fig = go.Figure(go.Choropleth(  # go.Choropleth z knihovny plotly.graph_objects
         geojson=kraje_geojson, featureidkey="properties.kraj",
         locations=firmy.index, z=firmy.values, zmin=0, zmax=MAX_FIREM_V_KRAJI,
         colorscale=styl.BARVY_MAPY, marker_line_color=styl.TMAVA, marker_line_width=1.2,
@@ -357,7 +357,7 @@ def vytvor_graf_mapy(data):
             barvy_cisel.append("white")
         else:
             barvy_cisel.append(styl.TMAVA)
-    fig.add_trace(go.Scattergeo(
+    fig.add_trace(go.Scattergeo(  # z knihovny plotly.graph_objects
         lon=[POLOHY_POPISKU[kraj][0] for kraj in firmy.index],
         lat=[POLOHY_POPISKU[kraj][1] for kraj in firmy.index],
         text=firmy.astype(str), mode="text", hoverinfo="skip",
@@ -379,7 +379,7 @@ def vytvor_graf_mapy(data):
 def vytvor_graf_reakci_generace(data):
     """Sloupce muž a žena vedle sebe: míra odezvy v % pro každou generaci."""
     nadpis = "Odpověď firmy podle generace (% CV)"
-    miry = mira_odezvy(data, ["generace", "pohlavi"])
+    miry = mira_odezvy(data, ["generace", "pohlavi"])  # z data.py
     if miry.empty:
         return prazdny_graf(nadpis)
     fig = px.bar(miry, x="generace", y="mira", color="pohlavi",
@@ -410,7 +410,7 @@ def vytvor_graf_reakci_pozice(data):
     # Jen generace, které jsou ve výběru. Prázdné buňky by ukázaly samotný znak %.
     generace = [nazev for nazev in PORADI_GENERACI if nazev in tabulka.columns]
     tabulka = tabulka[generace]
-    fig = go.Figure(go.Heatmap(
+    fig = go.Figure(go.Heatmap(  # go.Heatmap z knihovny plotly.graph_objects
         z=tabulka.values, x=tabulka.columns, y=tabulka.index,
         # Škála je pevná 0-60 %. Vyšší hodnota má nejtmavší barvu,
         # číslo v buňce je ale vždy přesné.
@@ -437,13 +437,13 @@ def vytvor_graf_trychtyre(data):
         return prazdny_graf(nadpis)
     kroky = ["Odeslaná CV", "Reakce na CV", "Pozvání na pohovor", "Nabídka práce"]
     generace = [nazev for nazev in PORADI_GENERACI if nazev in data["generace"].unique()]
-    fig = make_subplots(rows=1, cols=len(generace), shared_yaxes=True,
+    fig = make_subplots(rows=1, cols=len(generace), shared_yaxes=True,  # z knihovny plotly.subplots
                         subplot_titles=generace, horizontal_spacing=0.03)
     for i, nazev in enumerate(generace, start=1):
         cast = data.loc[data["generace"] == nazev]
         pocty = [len(cast), int(cast["reakce"].sum()), int(cast["pohovor"].sum()),
                  int(cast["nabidka"].sum())]
-        fig.add_trace(go.Funnel(
+        fig.add_trace(go.Funnel(  # z knihovny plotly.graph_objects
             y=kroky, x=pocty, name=nazev, showlegend=False,
             marker=dict(color=styl.BARVY_GENERACI[nazev]),
             # První krok je vždy nejširší, popisek se do něj vejde; ostatní vedle.

@@ -25,8 +25,8 @@ def format_procenta(hodnota):
 
 def vytvor_kartu(nazev, id_hodnoty, vysvetleni, barva):
     """Karta s názvem ukazatele, hodnotou a krátkým vysvětlením výpočtu."""
-    return html.Div([
-        html.P(nazev.upper(), style={"margin": "0 0 8px", "fontWeight": "700",
+    return html.Div([  # z knihovny dash
+        html.P(nazev.upper(), style={"margin": "0 0 8px", "fontWeight": "700",  # z knihovny dash
                                      "letterSpacing": "1px", "fontSize": "14px"}),
         html.Div(id=id_hodnoty, style={"fontSize": styl.VELIKOST_HODNOTY,
                                        "fontWeight": "700"}),
@@ -38,11 +38,11 @@ def vytvor_kartu(nazev, id_hodnoty, vysvetleni, barva):
 def vytvor_filtr(nazev, id_prvku, moznosti):
     """Popisek a rozbalovací seznam s výchozí volbou Všechny."""
     return html.Div([
-        html.Label(nazev.upper(), htmlFor=id_prvku,
+        html.Label(nazev.upper(), htmlFor=id_prvku,  # z knihovny dash
                    style={"display": "block", "fontWeight": "700",
                           "marginBottom": "6px", "letterSpacing": "1px",
                           "fontSize": "13px"}),
-        dcc.Dropdown(id=id_prvku, options=moznosti,
+        dcc.Dropdown(id=id_prvku, options=moznosti,  # z knihovny dash
                      value="Všechny", clearable=False),
     ], style={"flex": "1 1 160px", "minWidth": 0})
 
@@ -53,8 +53,8 @@ def vytvor_ramecek_grafu(id_grafu, flex="1 1 460px"):
     # Krátké čekání (delay_show v milisekundách) přeskočí, aby stránka neblikala.
     # Lištu nástrojů Plotly nezobrazujeme, na mobilu zakrývala nadpis grafu.
     # Kolečko myši má nad mapou posouvat stránku, ne měnit velikost mapy (scrollZoom).
-    graf = dcc.Graph(id=id_grafu, config={"displayModeBar": False, "scrollZoom": False})
-    return html.Div(dcc.Loading(graf, color=styl.MODRA, delay_show=200),
+    graf = dcc.Graph(id=id_grafu, config={"displayModeBar": False, "scrollZoom": False})  # z knihovny dash
+    return html.Div(dcc.Loading(graf, color=styl.MODRA, delay_show=200),  # dcc.Loading z knihovny dash
                     style={**styl.STYL_RAMECKU, "flex": flex})
 
 
@@ -69,6 +69,6 @@ def upozorni_na_vzorek(pocet, koho):
 def vytvor_hlaseni(nadpis, text):
     """Rámeček se zprávou, který nahradí obsah stránky, když ho nelze zobrazit."""
     return html.Div([
-        html.H2(nadpis, style={"margin": "0 0 10px"}),
+        html.H2(nadpis, style={"margin": "0 0 10px"}),  # z knihovny dash
         html.P(text, style={"margin": "0"}),
     ], role="alert", style={**styl.STYL_KARTY, "backgroundColor": styl.BARVA_KARTY_VAROVANI})

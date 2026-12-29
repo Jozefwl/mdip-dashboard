@@ -20,8 +20,8 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-URL_DAT = os.environ.get("DATA_URL", "https://cdn.waldhauser.sk/data/janjonak/")
-SLOZKA_DAT = Path(__file__).resolve().parents[1] / "data"
+URL_DAT = os.environ.get("DATA_URL", "https://cdn.waldhauser.sk/data/janjonak/")  # ze standardní knihovny (os)
+SLOZKA_DAT = Path(__file__).resolve().parents[1] / "data"  # ze standardní knihovny (pathlib)
 # Nový ročník šetření přidáme dalším řádkem. Filtr i grafy si roky vezmou z dat.
 SOUBORY_DAT = [
     "kvantititativni_vyzkum_data_2025.csv",
@@ -109,24 +109,24 @@ def nacti_soubor(nazev):
     mistni = SLOZKA_DAT / nazev
     if mistni.exists():
         return mistni.read_bytes()
-    pozadavek = Request(URL_DAT + nazev, headers=HLAVICKY)
+    pozadavek = Request(URL_DAT + nazev, headers=HLAVICKY)  # ze standardní knihovny (urllib.request)
     for pokus in range(1, POCET_POKUSU + 1):
         try:
-            with urlopen(pozadavek, timeout=LIMIT_SEKUND) as odpoved:
+            with urlopen(pozadavek, timeout=LIMIT_SEKUND) as odpoved:  # ze standardní knihovny (urllib.request)
                 return odpoved.read()
         except (OSError, HTTPException) as chyba:
             # OSError zahrnuje nedostupný server, vypršení času i chybu 404 nebo 503,
             # HTTPException stahování přerušené uprostřed souboru.
             print(f"{nazev}: pokus {pokus} z {POCET_POKUSU} selhal: {chyba}", file=sys.stderr)
             if pokus < POCET_POKUSU:
-                time.sleep(PAUZA_SEKUND)
+                time.sleep(PAUZA_SEKUND)  # ze standardní knihovny (time)
     raise ConnectionError(f"Soubor {nazev} se nepodařilo stáhnout. Zkontrolujte připojení "
                           f"a adresu DATA_URL, nebo soubor uložte do složky data/.")
 
 
 def nacti_csv(nazev):
     """Načte CSV bez mezer okolo textů. Buňku, kde jsou jen mezery, bereme jako prázdnou."""
-    tabulka = pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")
+    tabulka = pd.read_csv(BytesIO(nacti_soubor(nazev)), encoding="utf-8")  # pd z knihovny pandas, BytesIO z io
     for sloupec in tabulka.select_dtypes("object").columns:
         tabulka[sloupec] = tabulka[sloupec].str.strip()
     return tabulka.replace("", None)
@@ -140,12 +140,12 @@ def nacti_surova_data():
         # Některé názvy sloupců mají na konci mezeru, například "ROK ŠETŘENÍ ".
         cast.columns = cast.columns.str.strip()
         casti.append(cast)
-    return pd.concat(casti, ignore_index=True)
+    return pd.concat(casti, ignore_index=True)  # z knihovny pandas
 
 
 def vynech_radky_bez_roku(data):
     """Vynechá řádky bez platného roku a jejich počet vypíše do konzole."""
-    data["rok"] = pd.to_numeric(data["rok"], errors="coerce")
+    data["rok"] = pd.to_numeric(data["rok"], errors="coerce")  # z knihovny pandas
     bez_roku = data["rok"].isna().sum()
     if bez_roku > 0:
         print(f"Vynechané řádky bez roku: {bez_roku}", file=sys.stderr)
@@ -215,7 +215,7 @@ def podily_podle_roku(data, sloupec, poradi):
     """
     data = data.dropna(subset=[sloupec])
     # normalize="index" dělí počty součtem řádku, tedy počtem platných odpovědí v roce.
-    tabulka = pd.crosstab(data["rok"], data[sloupec], normalize="index") * 100
+    tabulka = pd.crosstab(data["rok"], data[sloupec], normalize="index") * 100  # z knihovny pandas
     tabulka = tabulka.reindex(columns=poradi, fill_value=0)
     tabulka = tabulka.reset_index().melt(id_vars="rok", var_name="odpoved",
                                          value_name="podil")
@@ -295,7 +295,7 @@ def nacti_audit():
 
 def nacti_kraje():
     """GeoJSON s hranicemi krajů; vlastnost kraj má stejné názvy jako audit."""
-    return json.loads(nacti_soubor(SOUBOR_KRAJU))
+    return json.loads(nacti_soubor(SOUBOR_KRAJU))  # ze standardní knihovny (json)
 
 
 def vyber_audit(rok, kraj, generace, pohlavi, typ_pozice):

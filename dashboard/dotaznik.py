@@ -24,31 +24,31 @@ def podil(vyber, sloupec, odpovedi):
     platne = vyber[sloupec].dropna()
     if platne.empty:
         return "—"
-    return komponenty.format_procenta(100 * platne.isin(odpovedi).mean())
+    return komponenty.format_procenta(100 * platne.isin(odpovedi).mean())  # z komponenty.py
 
 
 def vytvor_layout():
     """Obsah záložky. Resetovat filtry je odkaz na /, načtení stránky vrátí filtry."""
-    return html.Div([
+    return html.Div([  # z knihovny dash
         html.Div([
             html.Div([
-                komponenty.vytvor_filtr("Rok", "dotaznik-rok", data.roky),
+                komponenty.vytvor_filtr("Rok", "dotaznik-rok", data.roky),  # z komponenty.py
                 komponenty.vytvor_filtr("Pohlaví", "dotaznik-pohlavi", data.pohlavi),
                 komponenty.vytvor_filtr("Věková skupina", "dotaznik-vekova-skupina",
                                         data.vekove_skupiny),
                 komponenty.vytvor_filtr("Kraj", "dotaznik-kraj", data.kraje),
                 html.Div([
-                    html.A("↻ Resetovat filtry", href="/", style=styl.STYL_TLACITKA),
-                    html.Button("Export", id="dotaznik-export", style=styl.STYL_TLACITKA),
-                    dcc.Download(id="dotaznik-stazeni"),
+                    html.A("↻ Resetovat filtry", href="/", style=styl.STYL_TLACITKA),  # z knihovny dash
+                    html.Button("Export", id="dotaznik-export", style=styl.STYL_TLACITKA),  # z knihovny dash
+                    dcc.Download(id="dotaznik-stazeni"),  # z knihovny dash
                 ], style={"display": "flex", "gap": "10px", "alignItems": "flex-end"}),
             ], style=styl.STYL_RADKU),
-            html.P(id="dotaznik-popis-vyberu", role="status",
+            html.P(id="dotaznik-popis-vyberu", role="status",  # z knihovny dash
                    style={"fontSize": "14px", "color": styl.SEDA, "margin": "14px 0 0"}),
             html.P(id="dotaznik-upozorneni", role="status", style=styl.STYL_UPOZORNENI),
         ], style=styl.STYL_PANELU_FILTRU),
         html.Div([
-            komponenty.vytvor_kartu("Počet respondentů", "dotaznik-kpi-pocet",
+            komponenty.vytvor_kartu("Počet respondentů", "dotaznik-kpi-pocet",  # z komponenty.py
                                     "Respondenti ve vybrané skupině",
                                     styl.BARVA_KARTY_NEUTRALNI),
             komponenty.vytvor_kartu("Negativní vnímání", "dotaznik-kpi-negativni",
@@ -62,7 +62,7 @@ def vytvor_layout():
                                     styl.BARVA_KARTY_NEUTRALNI),
         ], style=styl.STYL_RADKU),
         html.Div([
-            komponenty.vytvor_ramecek_grafu("dotaznik-graf-vlivu-veku"),
+            komponenty.vytvor_ramecek_grafu("dotaznik-graf-vlivu-veku"),  # z komponenty.py
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-vnimani"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
         html.Div([
@@ -78,7 +78,7 @@ def vytvor_layout():
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-stereotypu", flex="1 1 380px"),
             komponenty.vytvor_ramecek_grafu("dotaznik-graf-preferenci", flex="2 1 560px"),
         ], style={**styl.STYL_RADKU, "marginTop": "18px"}),
-        html.Footer([
+        html.Footer([  # z knihovny dash
             html.P("Data dotazníku jsou syntetická. Inspirovala je bakalářská práce: Jan Jonák, "
                    "Generace Z na trhu práce, Unicorn Vysoká škola, 2026 (107 respondentů, "
                    "březen 2026). Rok 2025 je modelový. Hodnoty se od práce liší a nejsou "
@@ -98,8 +98,8 @@ def registruj_callbacky(app):
 
     # Jeden výběr dat, ze kterého vznikne každý graf, karta i popis.
     # Čtrnáct Outputů odpovídá čtrnácti položkám return, čtyři Inputy parametrům funkce.
-    @app.callback(
-        Output("dotaznik-graf-vlivu-veku", "figure"),
+    @app.callback(  # app z app.py, callback z knihovny dash
+        Output("dotaznik-graf-vlivu-veku", "figure"),  # z knihovny dash
         Output("dotaznik-graf-vnimani", "figure"),
         Output("dotaznik-graf-delky-hledani", "figure"),
         Output("dotaznik-graf-odmitnuti", "figure"),
@@ -113,15 +113,15 @@ def registruj_callbacky(app):
         Output("dotaznik-kpi-hledani", "children"),
         Output("dotaznik-popis-vyberu", "children"),
         Output("dotaznik-upozorneni", "children"),
-        Input("dotaznik-rok", "value"),
+        Input("dotaznik-rok", "value"),  # z knihovny dash
         Input("dotaznik-pohlavi", "value"),
         Input("dotaznik-vekova-skupina", "value"),
         Input("dotaznik-kraj", "value"),
     )
     def aktualizuj_dotaznik(rok, pohlavi, vekova_skupina, kraj):
         """Po změně filtru vrátí grafy, karty a popis v pořadí podle Output."""
-        vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
-        pocet = komponenty.format_pocet(len(vyber))
+        vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)  # z data.py
+        pocet = komponenty.format_pocet(len(vyber))  # z komponenty.py
         negativni = podil(vyber, "vnimani_trhu", NEGATIVNI)
         prilezitosti = podil(vyber, "dostupnost_prilezitosti", NEDOSTATEK)
         # Kdo práci zatím nehledal nebo neodpověděl, do doby hledání nepočítáme.
@@ -147,16 +147,16 @@ def registruj_callbacky(app):
         nejmensi_rok = 0
         if not vyber.empty:
             nejmensi_rok = vyber.groupby("rok").size().min()
-        upozorneni = komponenty.upozorni_na_vzorek(nejmensi_rok, "respondentů v jednom roce")
+        upozorneni = komponenty.upozorni_na_vzorek(nejmensi_rok, "respondentů v jednom roce")  # z komponenty.py
         return (
-            grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure
-            grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure
-            grafy.vytvor_graf_delky_hledani(vyber),  # 3: dotaznik-graf-delky-hledani.figure
-            grafy.vytvor_graf_odmitnuti(vyber),      # 4: dotaznik-graf-odmitnuti.figure
-            grafy.vytvor_graf_praxe(vyber),          # 5: dotaznik-graf-praxe.figure
-            grafy.vytvor_graf_dostupnosti(vyber),    # 6: dotaznik-graf-dostupnosti.figure
-            grafy.vytvor_graf_stereotypu(vyber),     # 7: dotaznik-graf-stereotypu.figure
-            grafy.vytvor_graf_preferenci(vyber),     # 8: dotaznik-graf-preferenci.figure
+            grafy.vytvor_graf_vlivu_veku(vyber),     # 1: dotaznik-graf-vlivu-veku.figure, z grafy.py
+            grafy.vytvor_graf_vnimani(vyber),        # 2: dotaznik-graf-vnimani.figure, z grafy.py
+            grafy.vytvor_graf_delky_hledani(vyber),  # 3: dotaznik-graf-delky-hledani.figure, z grafy.py
+            grafy.vytvor_graf_odmitnuti(vyber),      # 4: dotaznik-graf-odmitnuti.figure, z grafy.py
+            grafy.vytvor_graf_praxe(vyber),          # 5: dotaznik-graf-praxe.figure, z grafy.py
+            grafy.vytvor_graf_dostupnosti(vyber),    # 6: dotaznik-graf-dostupnosti.figure, z grafy.py
+            grafy.vytvor_graf_stereotypu(vyber),     # 7: dotaznik-graf-stereotypu.figure, z grafy.py
+            grafy.vytvor_graf_preferenci(vyber),     # 8: dotaznik-graf-preferenci.figure, z grafy.py
             pocet,                                   # 9: dotaznik-kpi-pocet.children
             negativni,                               # 10: dotaznik-kpi-negativni.children
             prilezitosti,                            # 11: dotaznik-kpi-prilezitosti.children
@@ -170,7 +170,7 @@ def registruj_callbacky(app):
     @app.callback(
         Output("dotaznik-stazeni", "data"),
         Input("dotaznik-export", "n_clicks"),
-        State("dotaznik-rok", "value"),
+        State("dotaznik-rok", "value"),  # z knihovny dash
         State("dotaznik-pohlavi", "value"),
         State("dotaznik-vekova-skupina", "value"),
         State("dotaznik-kraj", "value"),
@@ -179,6 +179,6 @@ def registruj_callbacky(app):
     def exportuj_vyber(n_clicks, rok, pohlavi, vekova_skupina, kraj):
         """Po kliknutí na Export vrátí vybrané respondenty jako soubor CSV."""
         vyber = data.vyber_data(rok, pohlavi, vekova_skupina, kraj)
-        tabulka = data.na_puvodni_hlavicky(vyber).to_csv(index=False)
+        tabulka = data.na_puvodni_hlavicky(vyber).to_csv(index=False)  # z data.py
         # Znak BOM na začátku, aby Excel správně zobrazil českou diakritiku.
-        return dcc.send_string("\ufeff" + tabulka, "dotaznik_vyber.csv")
+        return dcc.send_string("\ufeff" + tabulka, "dotaznik_vyber.csv")  # z knihovny dash

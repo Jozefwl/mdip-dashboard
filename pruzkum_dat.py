@@ -22,7 +22,7 @@ def nadpis(text):
 
 
 if __name__ == "__main__":
-    surova = data.nacti_surova_data()
+    surova = data.nacti_surova_data()  # z data.py
 
     nadpis("1. Rozměry podle roku šetření")
     print(surova.groupby("ROK ŠETŘENÍ").size().rename("řádků").to_string())
